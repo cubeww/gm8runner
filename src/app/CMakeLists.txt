@@ -1,36 +1,22 @@
-if(ANDROID)
-    # SDLActivity loads libSDL3.so followed by libmain.so and invokes SDL_main.
-    add_library(main SHARED
-        cli.h
-        cli.cpp
-        main.cpp
-    )
-    set(_app_target main)
-elseif(APPLE AND GM8RUNNER_MACOS_BUNDLE)
-    add_executable(gm8runner MACOSX_BUNDLE
-        cli.h
-        cli.cpp
-        main.cpp
-    )
+add_executable(gm8runner
+    cli.h
+    cli.cpp
+    main.cpp
+)
+
+if(APPLE AND GM8RUNNER_MACOS_BUNDLE)
     set_target_properties(gm8runner PROPERTIES
+        MACOSX_BUNDLE TRUE
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in"
         MACOSX_BUNDLE_BUNDLE_NAME "gm8runner"
         MACOSX_BUNDLE_GUI_IDENTIFIER "dev.gm8runner.app"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     )
-    set(_app_target gm8runner)
-else()
-    add_executable(gm8runner
-        cli.h
-        cli.cpp
-        main.cpp
-    )
-    set(_app_target gm8runner)
 endif()
 
-target_include_directories(${_app_target} PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(${_app_target}
+target_include_directories(gm8runner PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(gm8runner
     PRIVATE
         gm_base
         gm_platform
@@ -43,16 +29,18 @@ target_link_libraries(${_app_target}
 )
 
 if(EMSCRIPTEN)
-    set_target_properties(${_app_target} PROPERTIES SUFFIX ".html")
-    set_property(TARGET ${_app_target} APPEND PROPERTY LINK_DEPENDS
+    set_target_properties(gm8runner PROPERTIES SUFFIX ".html")
+    set_property(TARGET gm8runner APPEND PROPERTY LINK_DEPENDS
         "${CMAKE_SOURCE_DIR}/web/shell.html"
         "${CMAKE_SOURCE_DIR}/web/gm8runner_web.js"
     )
 
-    target_link_options(${_app_target} PRIVATE
+    target_link_options(gm8runner PRIVATE
         "-sUSE_WEBGL2=1"
         "-sMIN_WEBGL_VERSION=2"
         "-sMAX_WEBGL_VERSION=2"
+        "-sASYNCIFY=1"
+        "-sASYNCIFY_STACK_SIZE=131072"
         "-sALLOW_MEMORY_GROWTH=1"
         # Nested GML calls and native extension handlers share the C++ stack.
         "-sSTACK_SIZE=4194304"
@@ -65,35 +53,23 @@ if(EMSCRIPTEN)
         "--shell-file" "${CMAKE_SOURCE_DIR}/web/shell.html"
     )
 
-    if(GM8RUNNER_WASM_ASYNC_MODE STREQUAL "JSPI")
-        target_link_options(${_app_target} PRIVATE
-            "-sJSPI=1"
-            "-sJSPI_EXPORTS=gm8runner_web_launch,gm8runner_web_stop,gm8runner_web_frame"
-        )
-    else()
-        target_link_options(${_app_target} PRIVATE
-            "-sASYNCIFY=1"
-            "-sASYNCIFY_STACK_SIZE=131072"
-        )
-    endif()
-
-    add_custom_command(TARGET ${_app_target} POST_BUILD
+    add_custom_command(TARGET gm8runner POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_SOURCE_DIR}/web/gm8runner_web.js"
-            "$<TARGET_FILE_DIR:${_app_target}>/gm8runner_web.js"
+            "$<TARGET_FILE_DIR:gm8runner>/gm8runner_web.js"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_SOURCE_DIR}/web/gm8runner_web.css"
-            "$<TARGET_FILE_DIR:${_app_target}>/gm8runner_web.css"
+            "$<TARGET_FILE_DIR:gm8runner>/gm8runner_web.css"
         COMMENT "Copying WebAssembly frontend assets alongside gm8runner.html"
     )
 endif()
 
-if(NOT ANDROID AND NOT EMSCRIPTEN)
+if(NOT EMSCRIPTEN)
     if(APPLE AND GM8RUNNER_MACOS_BUNDLE)
-        install(TARGETS ${_app_target} BUNDLE DESTINATION .)
+        install(TARGETS gm8runner BUNDLE DESTINATION .)
     else()
-        install(TARGETS ${_app_target} RUNTIME DESTINATION bin)
+        install(TARGETS gm8runner RUNTIME DESTINATION bin)
     endif()
 endif()
 
-gm8runner_apply_warnings(${_app_target})
+gm8runner_apply_warnings(gm8runner)

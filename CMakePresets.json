@@ -72,45 +72,7 @@
       "binaryDir": "${sourceDir}/build/wasm-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-        "GM8RUNNER_WASM_ASYNC_MODE": "ASYNCIFY"
-      }
-    },
-    {
-      "name": "wasm-jspi-release",
-      "displayName": "WebAssembly Release - JSPI (Emscripten + Ninja)",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/wasm-jspi-release",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-        "GM8RUNNER_WASM_ASYNC_MODE": "JSPI"
-      }
-    },
-    {
-      "name": "android-arm64-debug",
-      "displayName": "Android arm64-v8a Debug (NDK + Ninja)",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/android-arm64-debug",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_TOOLCHAIN_FILE": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
-        "ANDROID_ABI": "arm64-v8a",
-        "ANDROID_PLATFORM": "android-26",
-        "ANDROID_STL": "c++_shared"
-      }
-    },
-    {
-      "name": "android-arm64-release",
-      "displayName": "Android arm64-v8a Release (NDK + Ninja)",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/android-arm64-release",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "CMAKE_TOOLCHAIN_FILE": "$env{ANDROID_NDK_HOME}/build/cmake/android.toolchain.cmake",
-        "ANDROID_ABI": "arm64-v8a",
-        "ANDROID_PLATFORM": "android-26",
-        "ANDROID_STL": "c++_shared"
+        "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
       }
     }
   ],
@@ -142,18 +104,6 @@
     {
       "name": "wasm-release",
       "configurePreset": "wasm-release"
-    },
-    {
-      "name": "wasm-jspi-release",
-      "configurePreset": "wasm-jspi-release"
-    },
-    {
-      "name": "android-arm64-debug",
-      "configurePreset": "android-arm64-debug"
-    },
-    {
-      "name": "android-arm64-release",
-      "configurePreset": "android-arm64-release"
     }
   ]
 }

@@ -34,11 +34,7 @@ target_link_libraries(gm_graphics
         gm_platform
 )
 
-if(ANDROID)
-    target_link_libraries(gm_graphics PRIVATE GLESv3)
-elseif(EMSCRIPTEN)
-    # WebGL 2.0 headers and symbols are provided by Emscripten.
-else()
+if(NOT EMSCRIPTEN)
     target_link_libraries(gm_graphics PRIVATE glad_gl_core_33)
 endif()
 

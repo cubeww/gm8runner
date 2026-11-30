@@ -27,7 +27,7 @@ namespace gm8 {
 // Schedules a debounced asynchronous flush of /persist back to OPFS / IndexedDB.
 void web_request_persist_sync();
 
-// Immediately flushes /persist back to OPFS / IndexedDB (blocking via Asyncify/JSPI).
+// Immediately flushes /persist back to OPFS / IndexedDB (blocking via Asyncify).
 void web_flush_persist_sync();
 
 // Browser dialog bridges (used in place of native OS dialogs on WebAssembly).

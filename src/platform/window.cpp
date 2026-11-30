@@ -83,7 +83,7 @@ PlatformWindow::~PlatformWindow() {
 Result<void> PlatformWindow::create(const WindowConfig& config) {
     destroy();
 
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__)
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
@@ -146,10 +146,8 @@ Result<void> PlatformWindow::create(const WindowConfig& config) {
     chromakey_color_ = 0;
     set_vsync(config.vsync);
     set_cursor(config.show_cursor ? 0 : -1);
-#if !defined(__ANDROID__)
     // Enable UTF-8 text input events for keyboard_string / keyboard_lastchar on desktop & web.
     SDL_StartTextInput(window_);
-#endif
 
     GM_LOG_INFO("platform", "Created window %dx%d (drawable %dx%d)",
                 width(), height(), drawable_width(), drawable_height());
@@ -1601,9 +1599,7 @@ void PlatformWindow::set_text_input_area(i32 x, i32 y, i32 w, i32 h, i32 cursor_
 }
 
 bool PlatformWindow::is_mobile_touch_platform() noexcept {
-#if defined(__ANDROID__)
-    return true;
-#elif defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__)
     static const bool mobile = EM_ASM_INT({
         return window.matchMedia("(pointer: coarse)").matches;
     }) != 0;

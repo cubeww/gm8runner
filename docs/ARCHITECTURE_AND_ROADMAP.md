@@ -2,16 +2,16 @@
 
 ## 1. Executive Summary & Design Goals
 
-**gm8runner** is a clean-room, modern **C++20** cross-platform runtime (MIT License) capable of executing compiled **GameMaker 8.0, 8.1, and 8.2** games across **Windows, Linux, macOS, WebAssembly, and Android** without requiring the original 32-bit x86 Delphi/DirectX 8/Win32 environment.
+**gm8runner** is a clean-room, modern **C++20** cross-platform runtime (MIT License) capable of executing compiled **GameMaker 8.0, 8.1, and 8.2** games across **Windows, Linux, macOS, and WebAssembly** without requiring the original 32-bit x86 Delphi/DirectX 8/Win32 environment.
 
 ### Confirmed Architectural Decisions
 
 - **Language & Layout**: C++20 (`gm8runner`, MIT License), CMake 3.24+ + Ninja, with `.h` and `.cpp` co-located in each module directory under `src/` and third-party libraries tracked as git submodules under `third_party/`.
-- **Graphics RHI**: Abstract `IGraphicsDevice` backed by a unified **OpenGL 3.3 Core (Desktop) / OpenGL ES 3.0 (Android) / WebGL 2.0 (WebAssembly)** implementation.
+- **Graphics RHI**: Abstract `IGraphicsDevice` backed by a unified **OpenGL 3.3 Core (Desktop) / WebGL 2.0 (WebAssembly)** implementation.
 - **D3D9 Shader Support (`gm82dx9`)**: In-house lightweight **D3D9 SM1/SM2/SM3 bytecode (`.vs3`/`.ps3`) -> GLSL 330 core / 300 es transpiler** with `CTAB` reflection.
 - **Audio Engine**: Pure open-source cross-platform software mixer (`miniaudio` + `libogg`/`libvorbis` + `libopenmpt` + `TinySoundFont` + custom DSP effects) powering vanilla GM8 audio and all audio DLL shims (`GMFMODSimple`, `gm82snd`, `SuperSound`, `MaizeMusic`).
 - **Extension / DLL Strategy**: Native cross-platform C++ shims intercepting both embedded `.gex` DLLs (`gm82core`, `gm82buf`, `gm82dx9`, `gm82snd`, `gm82joy`, `gm82drag`, `gm82test`) and runtime `external_define`/`external_call` DLLs (`GMFMODSimple`, `SuperSound`, `MaizeMusic`, `CleanMem`), while executing extensions' bundled `.gml` wrapper scripts unmodified in the GML VM.
-- **Rollout Order**: Build and verify Phases 0–6 on Windows x64 first while maintaining strict platform abstraction across PAL and CMake, then complete Linux, macOS, WebAssembly, and Android packaging in Phase 7.
+- **Rollout Order**: Build and verify Phases 0–6 on Windows x64 first while maintaining strict platform abstraction across PAL and CMake, then complete Linux, macOS, and WebAssembly packaging in Phase 7.
 
 ---
 
@@ -34,7 +34,7 @@
 
 ```mermaid
 flowchart TD
-    App["gm_app (Platform Entrypoints: Desktop / Emscripten WASM / Android NDK)"]
+    App["gm_app (Platform Entrypoints: Desktop / Emscripten WASM)"]
 
     subgraph Engine["Core Engine Libraries (Platform-Agnostic C++20)"]
         Runtime["gm_runtime (Step Loop, Events, Instances, Collisions, Particles, DS, 1281 Built-ins)"]
@@ -84,11 +84,10 @@ gm8runner/
 ├── docs/
 │   └── ARCHITECTURE_AND_ROADMAP.md
 ├── web/                           # Emscripten HTML5 shell, lazy folder/ZIP JS bridge, OPFS/IDBFS persistence
-├── android/                       # Gradle + NDK Android project (LauncherActivity + Gm8RunnerActivity)
 ├── packaging/                     # Linux desktop/tarball & macOS .app/.dmg packaging scripts
 ├── third_party/                   # Git submodules: SDL, zlib, glad, miniaudio, stb, TinySoundFont
 └── src/
-    ├── base/                      # gm_base: types, math, encoding, hash, zlib_util, binary_reader, log (logcat on Android)
+    ├── base/                      # gm_base: types, math, encoding, hash, zlib_util, binary_reader, log
     ├── platform/                  # gm_platform: clock, platform, vfs (+ dir cache, streaming ZIP32/64, web lazy bridge, pipes, registry), window (+ touch)
     ├── loader/                    # gm_loader: PE scanner, GM80/81/82 decryptors, asset parsers, GameData IR
     ├── gml/                       # gm_gml: lexer, parser, D&D lowerer, bytecode compiler, zero-alloc frame-sliced VM, flat VariableTable, RValue
@@ -96,7 +95,7 @@ gm8runner/
     ├── audio/                     # gm_audio: software mixer (shared PCM), decoders, DSP, 3D, .wasd, FMODSIMPLEPW crypto
     ├── runtime/                   # gm_runtime: StepLoop, Room/Instance/Object, TMask collisions, mp_*, particles, ds_*, 1282 built-ins
     ├── extensions/                # gm_extensions: core registry/SDK (core/, shared/, cmake/) + auto-discovered native modules (modules/*)
-    └── app/                       # gm8runner executable (Desktop/WASM) / libmain.so (Android): CLI + reentrant frame loop entrypoint
+    └── app/                       # gm8runner desktop and WebAssembly entrypoints and frame loop
 ```
 
 ---
@@ -119,8 +118,8 @@ gm8runner/
 - Byte-compatible `ds_*_write`/`ds_*_read` hex serialization (`ds_map` v401 `91010000`, `ds_list` v301 `2D010000`, `ds_grid` v601, etc.).
 - Complete 13-module built-in library (1,281 built-ins + 331 constants).
 
-### 4.4 `gm_graphics` — Unified GL 3.3 / GLES 3.0 / WebGL 2.0 RHI & Shader Transpiler
-- Single OpenGL 3.3 Core / GLES 3.0 / WebGL 2.0 backend behind `IGraphicsDevice`.
+### 4.4 `gm_graphics` — Unified GL 3.3 / WebGL 2.0 RHI & Shader Transpiler
+- Single OpenGL 3.3 Core / WebGL 2.0 backend behind `IGraphicsDevice`.
 - Fixed-function D3D8/9 uber-shader emulation (texture + vertex color, alpha test, fog, up to 8 lights, 1x1 white null-texture fallback), batched 2D renderer with 3-way depth merge (instances/tiles/particles), FBO surfaces & `application_surface`, 22 built-in room transitions, and `d3d_*` 3D pipeline (`C3D_Model` VBO caching).
 - In-house D3D9 SM1/SM2/SM3 bytecode (`.vs3`/`.ps3`) -> GLSL 330/300 es transpiler with `CTAB` uniform reflection and register mapping (`c0`–`c255`, `s0`–`s7`).
 
@@ -136,7 +135,7 @@ gm8runner/
 ### 4.7 `gm_platform` — PAL, Case-Insensitive VFS & Multi-Platform Realities
 - SDL3 windowing, keyboard (`vk_*`), mouse, gamepad/rumble, drag-drop, clipboard, dialogs.
 - Case-insensitive backslash-normalizing VFS with writable save overlay, ephemeral `temp_directory`, in-memory virtual named pipes (`\\.\pipe\gm82netpipe.*`), wildcard `find_files`, and emulated Windows registry.
-- Reentrant `tick_frame()` loop designed for Emscripten `emscripten_set_main_loop_arg` + JSPI/Asyncify (WebAssembly) and Android pause/resume & EGL context recovery.
+- Reentrant `tick_frame()` loop designed for Emscripten `emscripten_set_main_loop_arg` + Asyncify on WebAssembly.
 
 ---
 
@@ -151,4 +150,4 @@ gm8runner/
 | **Phase 4** | External DLL interception, full `gm_audio` mixer/trackers/DSP, shims for `GMFMODSimple`, `SuperSound`, `MaizeMusic`, `CleanMem`, full GM 8.1 built-ins | `GM80_parasoko`, `GM81_nikaple`, `GM81_kamilia` playable (**Complete**) |
 | **Phase 5** | Fixed-function 3D `d3d_*` + `C3D_Model`, GM 8.2 runner behaviors, shims for `gm82core`, `gm82buf`, `gm82snd`, `gm82joy`, `gm82drag`, `gm82test` | `GM82_guy`, `GM82_renex` (3D `.g3z` via virtual pipe + `.mod`/`.s3m` music) playable (**Complete**) |
 | **Phase 6** | `gm82dx9` extended graphics shim + in-house D3D9 SM1/SM2/SM3 bytecode -> GLSL transpiler | `GM82_MKFusion` (compiled shaders, 5,400+ external assets, `ds_list_write` saves) & `GM82_renex` (base64 shaders + custom VBO/IBO) playable (**Complete**) |
-| **Phase 7** | Linux, macOS, WebAssembly (Emscripten + WebGL 2 + OPFS/IDBFS + JSPI/Asyncify + lazy folder/ZIP VFS), Android (NDK + GLES 3 + touch overlay), performance polish | All 5 platform targets & packaging complete; Windows, Linux, WebAssembly (Asyncify & JSPI), and Android arm64-v8a verified (**Complete**) |
+| **Phase 7** | Linux, macOS, WebAssembly (Emscripten + WebGL 2 + OPFS/IDBFS + Asyncify + lazy folder/ZIP VFS + touch overlay), performance polish | Packaging complete for all four targets. Windows, Linux, and WebAssembly verified (**Complete**) |

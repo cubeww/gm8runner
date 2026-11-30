@@ -30,11 +30,7 @@
 #include <windows.h>
 #include <psapi.h>
 #include <tlhelp32.h>
-#elif defined(__EMSCRIPTEN__) || defined(__ANDROID__)
-#if defined(__ANDROID__)
-#include <unistd.h>
-#endif
-#else
+#elif !defined(__EMSCRIPTEN__)
 #include <SDL3/SDL_process.h>
 #include <cerrno>
 #include <sys/wait.h>
@@ -159,7 +155,7 @@ f64 power_next_val(f64 x) noexcept {
     return std::pow(2.0, p);
 }
 
-#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#if !defined(__EMSCRIPTEN__)
 std::filesystem::path local_program(const Vfs& vfs, std::string_view name) {
     const auto find_file = [&](std::string_view candidate) -> std::filesystem::path {
         std::error_code ec;
@@ -182,7 +178,7 @@ std::filesystem::path local_program(const Vfs& vfs, std::string_view name) {
 }
 #endif
 
-#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 // CreateProcess receives a Windows command line. SDL on other platforms takes argv.
 std::vector<std::string> split_process_args(std::string_view cmd) {
     std::vector<std::string> args;
@@ -223,7 +219,7 @@ public:
     bool start(const Vfs& vfs, std::string_view command, bool detached) {
         // The DLL occupies its single tracked slot even for a failed CreateProcess.
         if (!detached) failed_start_ = true;
-#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+#if defined(__EMSCRIPTEN__)
         (void)vfs;
         (void)command;
         return false;
@@ -291,7 +287,7 @@ public:
         GetExitCodeProcess(process_, &code);
         release();
         return static_cast<f64>(code);
-#elif defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+#elif defined(__EMSCRIPTEN__)
         return 75;
 #else
         int code = 0;
@@ -307,7 +303,7 @@ public:
         if (!process_) return;
 #if defined(_WIN32)
         CloseHandle(process_);
-#elif !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#elif !defined(__EMSCRIPTEN__)
         const auto pid = static_cast<pid_t>(SDL_GetNumberProperty(
             SDL_GetProcessProperties(process_), SDL_PROP_PROCESS_PID_NUMBER, 0));
         const bool exited = SDL_WaitProcess(process_, false, nullptr);
@@ -325,7 +321,7 @@ public:
 private:
 #if defined(_WIN32)
     HANDLE process_ = nullptr;
-#elif defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+#elif defined(__EMSCRIPTEN__)
     void* process_ = nullptr;
 #else
     SDL_Process* process_ = nullptr;
@@ -571,7 +567,7 @@ public:
                           reinterpret_cast<task_info_t>(&info), &count) == KERN_SUCCESS) {
                 return static_cast<f64>(info.resident_size);
             }
-#elif defined(__linux__) || defined(__ANDROID__)
+#elif defined(__linux__)
             long rss_pages = 0;
             if (FILE* f = std::fopen("/proc/self/statm", "r")) {
                 long total_pages = 0;

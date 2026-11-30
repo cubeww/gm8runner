@@ -45,8 +45,6 @@ if(APPLE)
         "-framework AudioToolbox"
         "-framework CoreFoundation"
     )
-elseif(ANDROID)
-    target_link_libraries(gm_audio PRIVATE m dl)
 elseif(UNIX AND NOT EMSCRIPTEN)
     target_link_libraries(gm_audio PRIVATE pthread m dl)
 endif()

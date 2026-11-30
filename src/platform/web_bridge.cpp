@@ -73,7 +73,7 @@ EM_JS(char*, js_webfs_list_dir, (const char* dir_ptr), {
     return stringToNewUTF8(out);
 });
 
-// Async on-demand single-file read via Asyncify / JSPI (zero upfront RAM copy).
+// Async on-demand single-file read via Asyncify (zero upfront RAM copy).
 EM_ASYNC_JS(int, js_webfs_read_file, (const char* path_ptr, uint8_t* dst, int max_len), {
     try {
         if (!Module.gmWebFs || !Module.gmWebFs.files) return -1;

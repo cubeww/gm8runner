@@ -1105,7 +1105,7 @@ void TouchOverlay::add_new_dpad() {
 bool TouchOverlay::update(PlatformWindow& window) {
     InputState& input = window.input_mut();
     if (!enabled_) {
-        // Auto-enable when touch contacts are detected on mobile browsers or Android.
+        // Enable on mobile browsers and on other devices once a touch is seen.
         if (PlatformWindow::is_mobile_touch_platform() || input.touch_seen) {
             enabled_ = true;
         } else {

@@ -30,7 +30,7 @@ enum FileFindAttr : u32 {
 
 // Cross-platform Virtual Filesystem:
 // - Normalizes Windows backslashes ('\') to '/'
-// - Resolves paths case-insensitively on case-sensitive filesystems (Linux/Android/APFS)
+// - Resolves paths case-insensitively on case-sensitive filesystems (e.g. Linux and case-sensitive APFS)
 //   using a per-directory lowercase lookup cache
 // - Supports mounting local directories, streaming zero-extraction ZIP archives, and
 //   pluggable read-only sources (e.g. WebAssembly lazy browser folder handles)

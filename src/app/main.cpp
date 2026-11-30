@@ -22,8 +22,8 @@
 #include <string>
 #include <vector>
 
-#if defined(_WIN32) || defined(__ANDROID__)
-// SDL supplies UTF-8 argv on Windows and bridges Java SDLActivity -> SDL_main on Android.
+#if defined(_WIN32)
+// SDL supplies UTF-8 argv on Windows.
 #include <SDL3/SDL_main.h>
 #endif
 
@@ -108,7 +108,7 @@ std::vector<ExeCandidate> exe_candidates(const std::filesystem::path& dir) {
     return candidates;
 }
 
-#if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
+#if !defined(__EMSCRIPTEN__)
 std::optional<gm8::GameData> discover_desktop_game(const char* argv0, const gm8::LoadOptions& options,
                                                   std::string& game_path) {
     std::vector<std::filesystem::path> dirs;
@@ -166,9 +166,6 @@ void compute_initial_window_size(const gm8::GameData& game, gm8::i32& out_w, gm8
 }
 
 std::filesystem::path user_save_root() {
-#if defined(__ANDROID__)
-    if (const char* path = SDL_GetAndroidInternalStoragePath()) return gm8::Vfs::path_from_utf8(path) / "saves";
-#endif
     if (char* pref = SDL_GetPrefPath("gm8runner", "saves")) {
         auto dir = gm8::Vfs::path_from_utf8(pref);
         SDL_free(pref);
@@ -245,10 +242,8 @@ gm8::Result<MountedTarget> mount_native_game_target(
     std::filesystem::path save_root;
     if (!save_dir_override.empty()) {
         save_root = gm8::Vfs::path_from_utf8(save_dir_override);
-#if !defined(__ANDROID__)
     } else if (!vfs.has_virtual_root() && gm8::Vfs::is_directory_writable(game_root)) {
         save_root = game_root;
-#endif
     } else if (allow_sdl_pref_fallback) {
         const auto root = user_save_root();
         if (!root.empty()) {
@@ -345,7 +340,7 @@ EMSCRIPTEN_KEEPALIVE
 void gm8runner_web_frame(void* userdata) {
     auto* app = static_cast<AppState*>(userdata);
     if (!app || app->web_busy) {
-        // Prevent Asyncify/JSPI re-entrancy while an async asset read or sleep is suspended.
+        // Prevent Asyncify re-entrancy while an async asset read or sleep is suspended.
         return;
     }
     WebCallScope guard(*app);
@@ -634,11 +629,9 @@ int main(int argc, char** argv) {
     std::string game_path = opts.game_path;
     std::optional<gm8::GameData> loaded_game;
     const gm8::u64 load_start = gm8::Clock::now_us();
-#if !defined(__ANDROID__)
     if (game_path.empty() && !headless_cli) {
         loaded_game = discover_desktop_game(argv[0], load_opts, game_path);
     }
-#endif
     auto mount_res = mount_native_game_target(app.vfs, game_path, opts.save_dir, !headless_cli);
     if (!mount_res) {
         GM_LOG_FATAL("app", "%s", mount_res.error_message().c_str());
@@ -713,9 +706,6 @@ int main(int argc, char** argv) {
     win_cfg.width = opts.window_width;
     win_cfg.height = opts.window_height;
     win_cfg.fullscreen = opts.fullscreen;
-#if defined(__ANDROID__)
-    win_cfg.fullscreen = true;
-#endif
     if (loaded_game) {
         win_cfg.fullscreen = win_cfg.fullscreen || loaded_game->options.fullscreen;
         win_cfg.borderless = loaded_game->options.no_border;

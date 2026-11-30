@@ -197,17 +197,7 @@ Result<void> Vfs::init_temp_dir(std::string_view prefix) {
 
     std::error_code ec;
     std::filesystem::path sys_tmp;
-#if defined(__ANDROID__)
-    if (const char* cache_path = SDL_GetAndroidCachePath()) {
-        sys_tmp = path_from_utf8(cache_path);
-    }
-    if (sys_tmp.empty()) {
-        if (char* pref = SDL_GetPrefPath("gm8runner", "temp")) {
-            sys_tmp = path_from_utf8(pref);
-            SDL_free(pref);
-        }
-    }
-#elif defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__)
     sys_tmp = std::filesystem::path("/tmp");
     std::filesystem::create_directories(sys_tmp, ec);
     ec.clear();
@@ -329,7 +319,7 @@ std::filesystem::path Vfs::resolve_case_insensitive(
         }
 
         // Case-insensitive directory lookup with per-directory cache (critical for
-        // Linux / Android / case-sensitive APFS with thousands of external assets).
+        // Linux / case-sensitive APFS with thousands of external assets).
         bool matched = false;
         const std::string target_lower = ascii_to_lower(part);
         const std::string dir_key = path_to_utf8(current);

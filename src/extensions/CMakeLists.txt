@@ -44,7 +44,7 @@ endforeach()
 
 # ---------------------------------------------------------------------------
 # Generate deterministic compile-time registration glue (safe against static
-# library linker dead-stripping across MSVC, GCC, Clang, Emscripten, and NDK)
+# library linker dead-stripping across MSVC, GCC, Clang, and Emscripten)
 # ---------------------------------------------------------------------------
 get_property(_gm_ext_targets GLOBAL PROPERTY GM8RUNNER_EXTENSION_TARGETS)
 get_property(_gm_ext_entries GLOBAL PROPERTY GM8RUNNER_EXTENSION_ENTRIES)

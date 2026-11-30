@@ -206,8 +206,6 @@ const std::vector<IndexedFontFile>& indexed_system_fonts() {
         if (const char* home = std::getenv("HOME")) {
             roots.push_back(std::filesystem::path(home) / "Library" / "Fonts");
         }
-#elif defined(__ANDROID__)
-        roots = {"/system/fonts", "/product/fonts", "/vendor/fonts"};
 #else
         roots = {
             "/usr/share/fonts",

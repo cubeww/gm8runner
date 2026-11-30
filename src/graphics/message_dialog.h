@@ -45,7 +45,7 @@ struct MessageDialogStyle {
 
 // Cross-platform self-drawn GameMaker 8 message & input dialog (TMessageForm).
 // Supports show_message, show_message_ext, show_question, get_string, get_integer,
-// and all message_* customization functions across Desktop, WebAssembly, and Android.
+// and all message_* customization functions on desktop and WebAssembly.
 class MessageDialog : public NonCopyable {
 public:
     MessageDialog();

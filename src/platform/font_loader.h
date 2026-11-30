@@ -15,8 +15,8 @@ struct SystemFontBlob {
 };
 
 // Loads raw TrueType / OpenType (.ttf / .ttc / .otf) bytes for a requested
-// GM8 font family, style, and GDI charset on native platforms (Windows, macOS,
-// Linux, Android). Returns false on WebAssembly (which uses HTML5 Canvas 2D
+// GM8 font family, style, and GDI charset on Windows, macOS, and Linux.
+// Returns false on WebAssembly (which uses HTML5 Canvas 2D
 // glyph rasterization) or when no matching font file is installed.
 [[nodiscard]] bool load_system_font(
     std::string_view family_name,
