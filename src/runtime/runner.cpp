@@ -3619,41 +3619,25 @@ f64 Runner::get_integer_dialog(std::string_view text, f64 def) {
 
 namespace {
 
-std::string resolve_dialog_default_location(const Vfs& vfs, std::string_view raw_path, const GameEncoding& encoding, bool is_dir) {
-    if (raw_path.empty()) {
-        std::string dir = Vfs::path_to_utf8(vfs.resolve_for_read("."));
-        if (!dir.empty() && dir.back() != '/' && dir.back() != '\\') {
-#if defined(_WIN32)
-            dir.push_back('\\');
-#else
-            dir.push_back('/');
-#endif
-        }
-        return dir;
-    }
+enum class DialogLocation { Open, Save, Folder };
 
-    const std::string utf8_in = encoding.to_utf8(raw_path);
-    const std::filesystem::path p = Vfs::path_from_utf8(utf8_in);
-    if (p.is_absolute()) {
-        return utf8_in;
+std::string resolve_dialog_default_location(const Vfs& vfs, std::string_view raw_path, DialogLocation kind) {
+    const auto path = raw_path.empty() ? "." : raw_path;
+    auto location = kind == DialogLocation::Save && !raw_path.empty()
+        ? vfs.resolve_for_write(path) : vfs.resolve_for_read(path);
+    std::error_code ec;
+    // Pickers distinguish a starting directory from a suggested filename by the trailing separator.
+    if (kind == DialogLocation::Folder || std::filesystem::is_directory(location, ec)) {
+        location /= "";
     }
-
-    std::string resolved = Vfs::path_to_utf8(is_dir ? vfs.resolve_for_read(raw_path) : vfs.resolve_for_write(raw_path));
-    if (is_dir && !resolved.empty() && resolved.back() != '/' && resolved.back() != '\\') {
-#if defined(_WIN32)
-        resolved.push_back('\\');
-#else
-        resolved.push_back('/');
-#endif
-    }
-    return resolved;
+    return Vfs::path_to_utf8(location);
 }
 
 } // namespace
 
 std::string Runner::get_open_filename_dialog(std::string_view filter, std::string_view fname) {
     const std::string filter_utf8 = game_.meta.encoding.to_utf8(filter);
-    const std::string def_loc = resolve_dialog_default_location(vfs_, fname, game_.meta.encoding, false);
+    const std::string def_loc = resolve_dialog_default_location(vfs_, fname, DialogLocation::Open);
 
     const i32 prev_cursor = window_.cursor();
     window_.set_cursor(0);
@@ -3669,7 +3653,7 @@ std::string Runner::get_open_filename_dialog(std::string_view filter, std::strin
 
 std::string Runner::get_save_filename_dialog(std::string_view filter, std::string_view fname) {
     const std::string filter_utf8 = game_.meta.encoding.to_utf8(filter);
-    const std::string def_loc = resolve_dialog_default_location(vfs_, fname, game_.meta.encoding, false);
+    const std::string def_loc = resolve_dialog_default_location(vfs_, fname, DialogLocation::Save);
 
     const i32 prev_cursor = window_.cursor();
     window_.set_cursor(0);
@@ -3684,7 +3668,7 @@ std::string Runner::get_save_filename_dialog(std::string_view filter, std::strin
 }
 
 std::string Runner::get_directory_dialog(std::string_view dname) {
-    const std::string def_loc = resolve_dialog_default_location(vfs_, dname, game_.meta.encoding, true);
+    const std::string def_loc = resolve_dialog_default_location(vfs_, dname, DialogLocation::Folder);
 
     const i32 prev_cursor = window_.cursor();
     window_.set_cursor(0);
@@ -3700,7 +3684,7 @@ std::string Runner::get_directory_dialog(std::string_view dname) {
 
 std::string Runner::get_directory_alt_dialog(std::string_view capt, std::string_view root) {
     const std::string capt_utf8 = game_.meta.encoding.to_utf8(capt);
-    const std::string def_loc = resolve_dialog_default_location(vfs_, root, game_.meta.encoding, true);
+    const std::string def_loc = resolve_dialog_default_location(vfs_, root, DialogLocation::Folder);
 
     const i32 prev_cursor = window_.cursor();
     window_.set_cursor(0);

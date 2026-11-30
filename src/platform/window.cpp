@@ -2,6 +2,7 @@
 
 #include "base/encoding.h"
 #include "base/log.h"
+#include "platform/vfs.h"
 #include "platform/web_bridge.h"
 
 #include <SDL3/SDL.h>
@@ -23,8 +24,10 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <commdlg.h>
 #include <commctrl.h>
 #include <dwmapi.h>
+#include <future>
 #endif
 
 namespace gm {
@@ -1347,9 +1350,13 @@ namespace {
 struct ParsedFileFilters {
     std::vector<std::pair<std::string, std::string>> owned;
     std::vector<SDL_DialogFileFilter> sdl;
+#if defined(_WIN32)
+    std::wstring native_masks;
+#endif
 };
 
-std::string sanitize_gm_mask_to_sdl_pattern(std::string_view mask) {
+// SDL accepts a list of extensions or a single "*", not filename globs.
+std::optional<std::string> gm_mask_to_sdl_pattern(std::string_view mask) {
     std::string out;
     usize pos = 0;
     while (pos <= mask.size()) {
@@ -1358,27 +1365,18 @@ std::string sanitize_gm_mask_to_sdl_pattern(std::string_view mask) {
         while (!tok.empty() && (tok.front() == ' ' || tok.front() == '\t')) tok.remove_prefix(1);
         while (!tok.empty() && (tok.back() == ' ' || tok.back() == '\t')) tok.remove_suffix(1);
 
-        if (tok == "*" || tok == "*.*" || tok.ends_with(".*")) {
+        if (tok == "*" || tok == "*.*") {
             return "*";
         }
-        if (tok.starts_with("*.")) {
+        if (!tok.empty()) {
+            if (!tok.starts_with("*.")) return std::nullopt;
             tok.remove_prefix(2);
-        } else if (tok.starts_with('.')) {
-            tok.remove_prefix(1);
-        } else if (const usize dot = tok.rfind('.'); dot != std::string_view::npos) {
-            tok.remove_prefix(dot + 1);
-        }
-
-        std::string ext;
-        for (char c : tok) {
-            const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-                            (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
-            if (ok) ext.push_back(c);
-        }
-        while (!ext.empty() && ext.front() == '.') ext.erase(ext.begin());
-        if (!ext.empty()) {
+            if (tok.empty() || tok.find_first_not_of(
+                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.") != std::string_view::npos) {
+                return std::nullopt;
+            }
             if (!out.empty()) out.push_back(';');
-            out += ext;
+            out += tok;
         }
 
         if (sep == std::string_view::npos) break;
@@ -1389,25 +1387,39 @@ std::string sanitize_gm_mask_to_sdl_pattern(std::string_view mask) {
 
 ParsedFileFilters parse_gm_file_filters(std::string_view gm_filter) {
     ParsedFileFilters res{};
+    gm_filter = gm_filter.substr(0, gm_filter.find('\0'));
     if (gm_filter.empty()) return res;
 
-    std::vector<std::string_view> parts;
-    usize pos = 0;
-    while (pos <= gm_filter.size()) {
-        const usize bar = gm_filter.find('|', pos);
-        if (bar == std::string_view::npos) {
-            parts.push_back(gm_filter.substr(pos));
-            break;
-        }
-        parts.push_back(gm_filter.substr(pos, bar - pos));
-        pos = bar + 1;
+    std::vector<std::pair<std::string_view, std::string_view>> masks;
+    while (!gm_filter.empty()) {
+        const auto bar = gm_filter.find('|');
+        if (bar == std::string_view::npos) break;
+        auto name = gm_filter.substr(0, bar);
+        gm_filter.remove_prefix(bar + 1);
+        const auto end = gm_filter.find('|');
+        auto mask = gm_filter.substr(0, end);
+        if (mask.empty()) mask = "*.*";
+        masks.emplace_back(name.empty() ? mask : name, mask);
+        if (end == std::string_view::npos) break;
+        gm_filter.remove_prefix(end + 1);
     }
 
-    for (usize i = 0; i + 1 < parts.size(); i += 2) {
-        std::string name(parts[i]);
-        std::string pattern = sanitize_gm_mask_to_sdl_pattern(parts[i + 1]);
-        if (name.empty()) name = pattern;
-        res.owned.emplace_back(std::move(name), std::move(pattern));
+    for (const auto& [name, mask] : masks) {
+        auto pattern = gm_mask_to_sdl_pattern(mask);
+#if defined(_WIN32)
+        if (!pattern) {
+            // OPENFILENAMEW takes alternating labels and raw masks, terminated by an extra NUL.
+            for (const auto& [label, glob] : masks) {
+                for (auto field : {label, glob}) {
+                    const auto wide = utf8_to_utf16(field);
+                    res.native_masks.append(wide.begin(), wide.end());
+                    res.native_masks.push_back(L'\0');
+                }
+            }
+            return res;
+        }
+#endif
+        res.owned.emplace_back(name, pattern.value_or("*"));
     }
     res.sdl.reserve(res.owned.size());
     for (const auto& [name, pattern] : res.owned) {
@@ -1437,6 +1449,35 @@ void SDLCALL sdl_file_dialog_callback(void* userdata, const char* const* filelis
 }
 #endif // !defined(__EMSCRIPTEN__)
 
+#if defined(_WIN32)
+std::string win32_glob_dialog(HWND owner, bool save, const std::wstring& filters, std::string_view location) {
+    auto path = Vfs::path_from_utf8(location).make_preferred();
+    auto folder = path.parent_path();
+    const auto filename = path.filename().wstring();
+    std::vector<wchar_t> buffer(32768);
+    if (filename.size() >= buffer.size()) return {};
+    std::copy(filename.begin(), filename.end(), buffer.begin());
+
+    OPENFILENAMEW dialog{};
+    dialog.lStructSize = sizeof(dialog);
+    dialog.hwndOwner = owner;
+    dialog.lpstrFilter = filters.c_str();
+    dialog.nFilterIndex = 1;
+    dialog.lpstrInitialDir = folder.empty() ? nullptr : folder.c_str();
+    dialog.lpstrFile = buffer.data();
+    dialog.nMaxFile = static_cast<DWORD>(buffer.size());
+    dialog.Flags = OFN_EXPLORER | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | OFN_PATHMUSTEXIST |
+                   (save ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST);
+    if (save ? GetSaveFileNameW(&dialog) : GetOpenFileNameW(&dialog)) {
+        return Vfs::path_to_utf8(buffer.data());
+    }
+    if (const auto error = CommDlgExtendedError()) {
+        GM_LOG_WARN("platform", "File dialog failed (0x%lx)", error);
+    }
+    return {};
+}
+#endif
+
 std::string run_sdl_file_dialog(
     SDL_Window* window,
     SDL_FileDialogType type,
@@ -1459,6 +1500,22 @@ std::string run_sdl_file_dialog(
     const ParsedFileFilters filters = (type == SDL_FILEDIALOG_OPENFOLDER)
         ? ParsedFileFilters{}
         : parse_gm_file_filters(gm_filter);
+    auto pump_events = [&] {
+        SDL_Event ev{};
+        while (SDL_PollEvent(&ev)) {}
+        if (on_idle) on_idle();
+    };
+#if defined(_WIN32)
+    if (!filters.native_masks.empty()) {
+        const auto owner = window ? static_cast<HWND>(SDL_GetPointerProperty(
+            SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr)) : nullptr;
+        auto result = std::async(std::launch::async, [&] {
+            return win32_glob_dialog(owner, type == SDL_FILEDIALOG_SAVEFILE, filters.native_masks, default_location);
+        });
+        while (result.wait_for(std::chrono::milliseconds(10)) != std::future_status::ready) pump_events();
+        return result.get();
+    }
+#endif
     const std::string default_loc(default_location);
     const std::string title_str(title);
 
@@ -1487,13 +1544,7 @@ std::string run_sdl_file_dialog(
     SDL_DestroyProperties(props);
 
     while (!state.done.load(std::memory_order_acquire)) {
-        SDL_Event ev{};
-        while (SDL_PollEvent(&ev)) {
-            // Drain SDL queue so platform portals/window messages stay responsive.
-        }
-        if (on_idle) {
-            on_idle();
-        }
+        pump_events();
         SDL_Delay(10);
     }
 
