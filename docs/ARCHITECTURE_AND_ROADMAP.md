@@ -11,7 +11,7 @@
 - **D3D9 Shader Support (`gm82dx9`)**: In-house lightweight **D3D9 SM1/SM2/SM3 bytecode (`.vs3`/`.ps3`) -> GLSL 330 core / 300 es transpiler** with `CTAB` reflection.
 - **Audio Engine**: Pure open-source cross-platform software mixer (`miniaudio` + `libogg`/`libvorbis` + `libopenmpt` + `TinySoundFont` + custom DSP effects) powering vanilla GM8 audio and all audio DLL shims (`GMFMODSimple`, `gm82snd`, `SuperSound`, `MaizeMusic`).
 - **Extension / DLL Strategy**: Native cross-platform C++ shims intercepting both embedded `.gex` DLLs (`gm82core`, `gm82buf`, `gm82dx9`, `gm82snd`, `gm82joy`, `gm82drag`, `gm82test`) and runtime `external_define`/`external_call` DLLs (`GMFMODSimple`, `SuperSound`, `MaizeMusic`, `CleanMem`), while executing extensions' bundled `.gml` wrapper scripts unmodified in the GML VM.
-- **Rollout Order**: Build and verify Phases 0–6 on Windows x64 first while maintaining strict platform abstraction across PAL and CMake, then complete Linux, macOS, and WebAssembly packaging in Phase 7.
+- **Rollout Order**: Build and verify Phases 0–6 on Windows x64 first while maintaining strict platform abstraction across PAL and CMake, then complete the Linux, macOS, and WebAssembly builds in Phase 7.
 
 ---
 
@@ -84,7 +84,7 @@ gm8runner/
 ├── docs/
 │   └── ARCHITECTURE_AND_ROADMAP.md
 ├── web/                           # Emscripten HTML5 shell, lazy folder/ZIP JS bridge, OPFS/IDBFS persistence
-├── packaging/                     # Linux desktop/tarball & macOS .app/.dmg packaging scripts
+├── packaging/macos/               # Info.plist template for gm8runner.app
 ├── third_party/                   # Git submodules: SDL, zlib, glad, miniaudio, stb, TinySoundFont
 └── src/
     ├── base/                      # gm_base: types, math, encoding, hash, zlib_util, binary_reader, log
@@ -150,4 +150,4 @@ gm8runner/
 | **Phase 4** | External DLL interception, full `gm_audio` mixer/trackers/DSP, shims for `GMFMODSimple`, `SuperSound`, `MaizeMusic`, `CleanMem`, full GM 8.1 built-ins | `GM80_parasoko`, `GM81_nikaple`, `GM81_kamilia` playable (**Complete**) |
 | **Phase 5** | Fixed-function 3D `d3d_*` + `C3D_Model`, GM 8.2 runner behaviors, shims for `gm82core`, `gm82buf`, `gm82snd`, `gm82joy`, `gm82drag`, `gm82test` | `GM82_guy`, `GM82_renex` (3D `.g3z` via virtual pipe + `.mod`/`.s3m` music) playable (**Complete**) |
 | **Phase 6** | `gm82dx9` extended graphics shim + in-house D3D9 SM1/SM2/SM3 bytecode -> GLSL transpiler | `GM82_MKFusion` (compiled shaders, 5,400+ external assets, `ds_list_write` saves) & `GM82_renex` (base64 shaders + custom VBO/IBO) playable (**Complete**) |
-| **Phase 7** | Linux, macOS, WebAssembly (Emscripten + WebGL 2 + OPFS/IDBFS + Asyncify + lazy folder/ZIP VFS + touch overlay), performance polish | Packaging complete for all four targets. Windows, Linux, and WebAssembly verified (**Complete**) |
+| **Phase 7** | Linux, macOS, WebAssembly (Emscripten + WebGL 2 + OPFS/IDBFS + Asyncify + lazy folder/ZIP VFS + touch overlay), performance polish | Release builds available for all four targets. Windows, Linux, and WebAssembly verified (**Complete**) |

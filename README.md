@@ -27,6 +27,8 @@ Cross-platform C++20 runtime for **GameMaker 8.0 / 8.1 / 8.2** games, targeting 
 
 ## Usage
 
+The [development prerelease](https://github.com/cubeww/gm8runner/releases/tag/dev) provides the Windows and Linux executables, the macOS app bundle, and the WebAssembly build. It updates after all four builds pass for a push to `master`.
+
 ```bash
 gm8runner [options] [game.exe | game_dir | game.zip]
 ```
@@ -77,12 +79,12 @@ cmake --build --preset <preset> --parallel
 | :--- | :--- | :--- |
 | **Windows x64** | `windows-x64-release` | Clang + Ninja |
 | **Linux x64** | `linux-x64-release` | GCC/Clang + Ninja; X11/Wayland/OpenGL/ALSA dev packages |
-| **macOS** | `macos-release` | Apple Clang + Ninja (`macos-bundle-release` for `.app`) |
+| **macOS** | `macos-bundle-release` | Apple Clang + Ninja |
 | **WebAssembly** | `wasm-release` | Emscripten (`EMSDK`) with Asyncify |
 
 ### Platform Notes
 
-- **Packaging**: `./packaging/linux/package_linux.sh` (Linux tarball) · `./packaging/macos/package_macos.sh` (macOS `.app` + `.dmg`).
+- On Linux, run `build/linux-x64-release/bin/gm8runner`. On macOS, open `build/macos-bundle-release/bin/gm8runner.app`.
 - **WebAssembly**: Serve `build/wasm-release/bin/` over HTTP (e.g. `python3 -m http.server -d build/wasm-release/bin 8080`) and open `gm8runner.html`. Supports dropping a game folder, `.zip`, or `.exe`, or autoloading via `?game=path/to/game.zip`.
 
 ## Extensions

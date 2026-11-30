@@ -47,22 +47,12 @@
       }
     },
     {
-      "name": "macos-release",
-      "displayName": "macOS Release (Ninja)",
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/macos-release",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    },
-    {
       "name": "macos-bundle-release",
       "displayName": "macOS .app Bundle Release (Ninja)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/macos-bundle-release",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "GM8RUNNER_MACOS_BUNDLE": "ON"
+        "CMAKE_BUILD_TYPE": "Release"
       }
     },
     {
@@ -92,10 +82,6 @@
     {
       "name": "linux-x64-release",
       "configurePreset": "linux-x64-release"
-    },
-    {
-      "name": "macos-release",
-      "configurePreset": "macos-release"
     },
     {
       "name": "macos-bundle-release",

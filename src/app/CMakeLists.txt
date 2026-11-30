@@ -4,7 +4,7 @@ add_executable(gm8runner
     main.cpp
 )
 
-if(APPLE AND GM8RUNNER_MACOS_BUNDLE)
+if(APPLE)
     set_target_properties(gm8runner PROPERTIES
         MACOSX_BUNDLE TRUE
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in"
@@ -65,11 +65,7 @@ if(EMSCRIPTEN)
 endif()
 
 if(NOT EMSCRIPTEN)
-    if(APPLE AND GM8RUNNER_MACOS_BUNDLE)
-        install(TARGETS gm8runner BUNDLE DESTINATION .)
-    else()
-        install(TARGETS gm8runner RUNTIME DESTINATION bin)
-    endif()
+    install(TARGETS gm8runner BUNDLE DESTINATION . RUNTIME DESTINATION bin)
 endif()
 
 gm8runner_apply_warnings(gm8runner)
