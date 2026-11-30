@@ -19,10 +19,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install LLVM 22 for the Visual Studio 2026 STL
+        run: choco upgrade llvm --version=22.1.8 --allow-downgrade --yes --no-progress
       - name: Configure & Build (Windows x64 Release)
         run: |
           python -m pip install -r third_party/glad/requirements.txt
-          cmake --preset windows-x64-release
+          $llvmBin = "$env:ProgramFiles/LLVM/bin"
+          cmake --preset windows-x64-release "-DCMAKE_C_COMPILER=$llvmBin/clang.exe" "-DCMAKE_CXX_COMPILER=$llvmBin/clang++.exe"
           cmake --build --preset windows-x64-release --parallel
       - uses: actions/upload-artifact@v4
         with:
