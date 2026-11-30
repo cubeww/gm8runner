@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -81,4 +81,4 @@ PathPoint PathData::sample(f64 position) const {
             prev.point.speed + (next->point.speed - prev.point.speed) * t};
 }
 
-} // namespace gm
+} // namespace gm8

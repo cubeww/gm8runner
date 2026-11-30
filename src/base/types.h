@@ -8,7 +8,7 @@
 #include <utility>
 #include <variant>
 
-namespace gm {
+namespace gm8 {
 
 using i8 = std::int8_t;
 using i16 = std::int16_t;
@@ -101,4 +101,4 @@ struct NonCopyable {
     NonCopyable& operator=(NonCopyable&&) = default;
 };
 
-} // namespace gm
+} // namespace gm8

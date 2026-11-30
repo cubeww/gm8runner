@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct Dx9DrawContext {
     const f32* world_matrix = nullptr;
@@ -268,4 +268,4 @@ private:
     std::array<u32, 16> stream_instance_rate_{};
 };
 
-} // namespace gm
+} // namespace gm8

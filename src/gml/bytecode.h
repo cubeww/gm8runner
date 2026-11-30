@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class OpCode : u8 {
     Nop = 0,
@@ -140,4 +140,4 @@ struct BytecodeChunk {
     [[nodiscard]] usize instruction_count() const noexcept;
 };
 
-} // namespace gm
+} // namespace gm8

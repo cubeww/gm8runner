@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace gm {
+namespace gm8 {
 
 // Base interface for cross-extension shared services (e.g. GmBufferStore).
 // Registered lazily via ExtensionServices::get_or_create<T>() and reset
@@ -68,4 +68,4 @@ private:
     std::unordered_map<const void*, std::unique_ptr<IExtensionService>> services_;
 };
 
-} // namespace gm
+} // namespace gm8

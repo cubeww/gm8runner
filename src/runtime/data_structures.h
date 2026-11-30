@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 class BinaryReader;
 
@@ -194,4 +194,4 @@ private:
     i32 next_grid_id_ = 0;
 };
 
-} // namespace gm
+} // namespace gm8

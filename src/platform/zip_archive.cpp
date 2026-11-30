@@ -10,7 +10,7 @@
 #include <ctime>
 #include <fstream>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -469,4 +469,4 @@ Result<std::vector<u8>> ZipVfsSource::read_all_bytes(std::string_view rel_path) 
     return Error{"Unsupported ZIP compression method (" + std::to_string(e.method) + ") for: " + e.rel_path};
 }
 
-} // namespace gm
+} // namespace gm8

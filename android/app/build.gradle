@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.gmrunner"
+    namespace = "dev.gm8runner"
     compileSdk = 35
 
     defaultConfig {
-        applicationId "dev.gmrunner"
+        applicationId "dev.gm8runner"
         minSdk 26
         targetSdk 35
         versionCode 1

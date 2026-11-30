@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -448,4 +448,4 @@ void DspEffect::process(f32* stereo, u32 frame_count) noexcept {
     }
 }
 
-} // namespace gm
+} // namespace gm8

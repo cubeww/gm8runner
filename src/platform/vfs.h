@@ -16,7 +16,7 @@
 #include <variant>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // GM8 file_find attribute bitmask (matching Windows FILE_ATTRIBUTE_* flags).
 enum FileFindAttr : u32 {
@@ -162,4 +162,4 @@ private:
     std::string registry_game_key_;
 };
 
-} // namespace gm
+} // namespace gm8

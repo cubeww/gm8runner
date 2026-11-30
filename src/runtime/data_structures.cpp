@@ -7,7 +7,7 @@
 #include <bit>
 #include <limits>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1072,4 +1072,4 @@ void DsManager::grid_read(i32 id, std::string_view hex) {
     }
 }
 
-} // namespace gm
+} // namespace gm8

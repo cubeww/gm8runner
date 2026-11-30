@@ -12,7 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Streaming, zero-extraction read-only ZIP32/ZIP64 archive backend for Vfs.
 // Parses only the Central Directory on mount and reads/inflates individual
@@ -64,4 +64,4 @@ private:
     std::unordered_map<std::string, std::vector<VfsDirEntry>> dir_children_;
 };
 
-} // namespace gm
+} // namespace gm8

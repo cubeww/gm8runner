@@ -18,7 +18,7 @@
 
 struct tsf;
 
-namespace gm {
+namespace gm8 {
 
 enum class AudioGroupId : i32 {
     Master = 0,
@@ -416,4 +416,4 @@ private:
     std::array<std::vector<f32>, static_cast<usize>(AudioGroupId::Count)> mix_group_bufs_;
 };
 
-} // namespace gm
+} // namespace gm8

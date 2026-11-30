@@ -1,4 +1,4 @@
-gmrunner_add_extension(
+gm8runner_add_extension(
     NAME gm82joy
     FACTORY create_gm82joy_extension
     SOURCES gm82joy_extension.cpp

@@ -4,7 +4,7 @@
 
 #include <functional>
 
-namespace gm {
+namespace gm8 {
 
 class Clock {
 public:
@@ -25,4 +25,4 @@ public:
     static void yield_ms(u32 ms);
 };
 
-} // namespace gm
+} // namespace gm8

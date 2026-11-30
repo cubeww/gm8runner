@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct WasdEntry {
     std::string filename;
@@ -31,4 +31,4 @@ struct WasdEntry {
 // Unpacks a gm82snd WASD1.0 zlib sound pack into individual named audio payloads.
 [[nodiscard]] Result<std::vector<WasdEntry>> unpack_wasd_archive(std::span<const u8> archive_bytes);
 
-} // namespace gm
+} // namespace gm8

@@ -22,7 +22,7 @@
 #include <windows.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -429,4 +429,4 @@ std::vector<SystemFontBlob> load_system_fallback_fonts(u8 charset) {
 #endif
 }
 
-} // namespace gm
+} // namespace gm8

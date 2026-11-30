@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 class GlGraphicsDevice final : public IGraphicsDevice {
 public:
@@ -155,4 +155,4 @@ private:
     std::unordered_map<u32, FramebufferEntry> framebuffers_;
 };
 
-} // namespace gm
+} // namespace gm8

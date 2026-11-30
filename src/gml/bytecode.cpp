@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -144,4 +144,4 @@ usize BytecodeChunk::instruction_count() const noexcept {
     return count;
 }
 
-} // namespace gm
+} // namespace gm8

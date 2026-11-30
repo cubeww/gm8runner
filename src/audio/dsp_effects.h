@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class DspEffectType : i32 {
     None = 0,
@@ -117,4 +117,4 @@ private:
     std::array<AllpassFilter, 2> allpass_r_{};
 };
 
-} // namespace gm
+} // namespace gm8

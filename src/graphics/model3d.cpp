@@ -8,7 +8,7 @@
 #include <limits>
 #include <locale>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -864,4 +864,4 @@ Model3DData* Model3DManager::prepare_for_draw(i32 id, bool recorded) {
     return &m;
 }
 
-} // namespace gm
+} // namespace gm8

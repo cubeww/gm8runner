@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 #if defined(__EMSCRIPTEN__)
 
@@ -75,4 +75,4 @@ struct WebGlyphBitmap {
 
 #endif
 
-} // namespace gm
+} // namespace gm8

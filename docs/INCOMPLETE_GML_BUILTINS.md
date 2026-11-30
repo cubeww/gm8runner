@@ -1,6 +1,6 @@
 # Incomplete GML Built-in Functions and Variables
 
-This document lists GameMaker 8.0 / 8.1 / 8.2 built-in GML functions and variables in `gmrunner` that are currently **unimplemented stubs**, **state-only / local mocks**, or **partially implemented** (simplified behavior or platform limitations).
+This document lists GameMaker 8.0 / 8.1 / 8.2 built-in GML functions and variables in `gm8runner` that are currently **unimplemented stubs**, **state-only / local mocks**, or **partially implemented** (simplified behavior or platform limitations).
 
 > **Coverage Overview**
 > - Catalog total: `1,282` built-in functions and `166` built-in variables (all registered; `0` unregistered).

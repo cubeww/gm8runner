@@ -28,4 +28,4 @@ target_link_libraries(gm_runtime
         gm_extensions
 )
 
-gmrunner_apply_warnings(gm_runtime)
+gm8runner_apply_warnings(gm_runtime)

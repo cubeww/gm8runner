@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -494,4 +494,4 @@ Result<LexResult> lex_dnd_event(const EventData& event, const GameData& game, bo
     return result;
 }
 
-} // namespace gm
+} // namespace gm8

@@ -2,7 +2,7 @@
 
 #include <memory>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -41,4 +41,4 @@ std::unique_ptr<IExtension> create_gm82alpha_extension() {
     return std::make_unique<Gm82AlphaExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

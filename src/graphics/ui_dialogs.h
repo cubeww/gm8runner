@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct HighscoreDialogRow {
     std::string name_utf8;
@@ -127,4 +127,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace gm
+} // namespace gm8

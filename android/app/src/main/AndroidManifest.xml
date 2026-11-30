@@ -10,14 +10,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="gmrunner"
+        android:label="gm8runner"
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:isGame="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity
-            android:name="dev.gmrunner.LauncherActivity"
+            android:name="dev.gm8runner.LauncherActivity"
             android:exported="true"
             android:screenOrientation="sensorLandscape"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize">
@@ -28,7 +28,7 @@
         </activity>
 
         <activity
-            android:name="dev.gmrunner.GmRunnerActivity"
+            android:name="dev.gm8runner.Gm8RunnerActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:launchMode="singleTask"

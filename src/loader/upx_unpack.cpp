@@ -9,7 +9,7 @@
 #include <string>
 #include <unordered_set>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -915,4 +915,4 @@ Result<std::vector<u8>> unpack_upx_pe(std::span<const u8> data) {
     return output;
 }
 
-} // namespace gm
+} // namespace gm8

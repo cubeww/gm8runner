@@ -6,7 +6,7 @@
 #include <cstring>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -124,7 +124,7 @@ Result<void> GlGraphicsDevice::init(GlProcLoader proc_loader) {
         return Result<void>::success();
     }
 
-#if !GMRUNNER_USE_GLES3
+#if !GM8RUNNER_USE_GLES3
     if (!proc_loader) {
         return Error{"GlGraphicsDevice::init requires a valid GL proc loader on desktop"};
     }
@@ -155,7 +155,7 @@ Result<void> GlGraphicsDevice::init(GlProcLoader proc_loader) {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glGenSamplers(static_cast<GLsizei>(sampler_ids_.size()), sampler_ids_.data());
-#if !GMRUNNER_USE_GLES3
+#if !GM8RUNNER_USE_GLES3
     glProvokingVertex(GL_FIRST_VERTEX_CONVENTION);
     border_clamp_supported_ = true;
 #else
@@ -385,7 +385,7 @@ void GlGraphicsDevice::set_color_mask(bool r, bool g, bool b, bool a) {
 void GlGraphicsDevice::set_polygon_mode(i32 mode) {
     if (polygon_mode_ == mode && initialized_) return;
     polygon_mode_ = mode;
-#if !GMRUNNER_USE_GLES3
+#if !GM8RUNNER_USE_GLES3
     GLenum gl_mode = GL_FILL;
     if (mode <= 0) gl_mode = GL_POINT;
     else if (mode == 1) gl_mode = GL_LINE;
@@ -846,4 +846,4 @@ void GlGraphicsDevice::read_pixels_rgba8(i32 x, i32 y, i32 w, i32 h, std::span<u
     glReadPixels(x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out_rgba.data());
 }
 
-} // namespace gm
+} // namespace gm8

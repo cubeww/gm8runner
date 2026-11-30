@@ -15,7 +15,7 @@
 #include <random>
 #include <unordered_set>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -63,7 +63,7 @@ bool Vfs::is_directory_writable(const std::filesystem::path& dir) {
     if (!std::filesystem::is_directory(dir, ec) || ec) return false;
     const u64 suffix = Clock::now_us();
     for (u64 attempt = 0; attempt < 32; ++attempt) {
-        const auto probe = dir / path_from_utf8(".gmrunner_write_probe_" + std::to_string(suffix + attempt));
+        const auto probe = dir / path_from_utf8(".gm8runner_write_probe_" + std::to_string(suffix + attempt));
 #if defined(_WIN32)
         std::FILE* file = nullptr;
         const int open_error = _wfopen_s(&file, probe.c_str(), L"wbx");
@@ -202,7 +202,7 @@ Result<void> Vfs::init_temp_dir(std::string_view prefix) {
         sys_tmp = path_from_utf8(cache_path);
     }
     if (sys_tmp.empty()) {
-        if (char* pref = SDL_GetPrefPath("gmrunner", "temp")) {
+        if (char* pref = SDL_GetPrefPath("gm8runner", "temp")) {
             sys_tmp = path_from_utf8(pref);
             SDL_free(pref);
         }
@@ -215,7 +215,7 @@ Result<void> Vfs::init_temp_dir(std::string_view prefix) {
     sys_tmp = std::filesystem::temp_directory_path(ec);
     if (ec || sys_tmp.empty()) {
         ec.clear();
-        if (char* pref = SDL_GetPrefPath("gmrunner", "temp")) {
+        if (char* pref = SDL_GetPrefPath("gm8runner", "temp")) {
             sys_tmp = path_from_utf8(pref);
             SDL_free(pref);
         }
@@ -711,4 +711,4 @@ std::vector<std::string> Vfs::find_files(std::string_view gm_pattern, u32 attr_m
     return results;
 }
 
-} // namespace gm
+} // namespace gm8

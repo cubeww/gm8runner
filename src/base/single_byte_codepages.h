@@ -5,7 +5,7 @@
 #include <array>
 #include <initializer_list>
 
-namespace gm::detail {
+namespace gm8::detail {
 
 // Windows NLS mappings of bytes 0x80..0xFF when converted individually.
 // These tables also include the Windows assignments for undefined bytes.
@@ -173,4 +173,4 @@ inline constexpr auto kChrCp1361 = dbcs_high_bytes('?', {
     {0x80, 0x83, 0x0080}, {0xD4, 0xD7, 0xF8EC}, {0xDF, 0xDF, 0xF8F0}, {0xFA, 0xFF, 0xF8F1},
 });
 
-} // namespace gm::detail
+} // namespace gm8::detail

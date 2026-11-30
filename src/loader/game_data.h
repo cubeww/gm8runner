@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct GameEncoding {
     EncodingMode mode = EncodingMode::LegacyAnsi;
@@ -441,4 +441,4 @@ struct GameData {
     Gm82EventTables gm82_event_tables;
 };
 
-} // namespace gm
+} // namespace gm8

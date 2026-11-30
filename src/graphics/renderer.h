@@ -14,7 +14,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct SurfaceObject {
     i32 width = 0;
@@ -525,4 +525,4 @@ private:
     Dx9Pipeline dx9_;
 };
 
-} // namespace gm
+} // namespace gm8

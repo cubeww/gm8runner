@@ -1,12 +1,12 @@
-# gmrunner — Cross-Platform GameMaker 8.0 / 8.1 / 8.2 Runner Architecture & Roadmap
+# gm8runner — Cross-Platform GameMaker 8.0 / 8.1 / 8.2 Runner Architecture & Roadmap
 
 ## 1. Executive Summary & Design Goals
 
-**gmrunner** is a clean-room, modern **C++20** cross-platform runtime (MIT License) capable of executing compiled **GameMaker 8.0, 8.1, and 8.2** games across **Windows, Linux, macOS, WebAssembly, and Android** without requiring the original 32-bit x86 Delphi/DirectX 8/Win32 environment.
+**gm8runner** is a clean-room, modern **C++20** cross-platform runtime (MIT License) capable of executing compiled **GameMaker 8.0, 8.1, and 8.2** games across **Windows, Linux, macOS, WebAssembly, and Android** without requiring the original 32-bit x86 Delphi/DirectX 8/Win32 environment.
 
 ### Confirmed Architectural Decisions
 
-- **Language & Layout**: C++20 (`gmrunner`, MIT License), CMake 3.24+ + Ninja, with `.h` and `.cpp` co-located in each module directory under `src/` and third-party libraries tracked as git submodules under `third_party/`.
+- **Language & Layout**: C++20 (`gm8runner`, MIT License), CMake 3.24+ + Ninja, with `.h` and `.cpp` co-located in each module directory under `src/` and third-party libraries tracked as git submodules under `third_party/`.
 - **Graphics RHI**: Abstract `IGraphicsDevice` backed by a unified **OpenGL 3.3 Core (Desktop) / OpenGL ES 3.0 (Android) / WebGL 2.0 (WebAssembly)** implementation.
 - **D3D9 Shader Support (`gm82dx9`)**: In-house lightweight **D3D9 SM1/SM2/SM3 bytecode (`.vs3`/`.ps3`) -> GLSL 330 core / 300 es transpiler** with `CTAB` reflection.
 - **Audio Engine**: Pure open-source cross-platform software mixer (`miniaudio` + `libogg`/`libvorbis` + `libopenmpt` + `TinySoundFont` + custom DSP effects) powering vanilla GM8 audio and all audio DLL shims (`GMFMODSimple`, `gm82snd`, `SuperSound`, `MaizeMusic`).
@@ -76,7 +76,7 @@ flowchart TD
 ### Module Structure (`.h` and `.cpp` co-located)
 
 ```text
-gmrunner/
+gm8runner/
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── LICENSE
@@ -84,7 +84,7 @@ gmrunner/
 ├── docs/
 │   └── ARCHITECTURE_AND_ROADMAP.md
 ├── web/                           # Emscripten HTML5 shell, lazy folder/ZIP JS bridge, OPFS/IDBFS persistence
-├── android/                       # Gradle + NDK Android project (LauncherActivity + GmRunnerActivity)
+├── android/                       # Gradle + NDK Android project (LauncherActivity + Gm8RunnerActivity)
 ├── packaging/                     # Linux desktop/tarball & macOS .app/.dmg packaging scripts
 ├── third_party/                   # Git submodules: SDL, zlib, glad, miniaudio, stb, TinySoundFont
 └── src/
@@ -96,7 +96,7 @@ gmrunner/
     ├── audio/                     # gm_audio: software mixer (shared PCM), decoders, DSP, 3D, .wasd, FMODSIMPLEPW crypto
     ├── runtime/                   # gm_runtime: StepLoop, Room/Instance/Object, TMask collisions, mp_*, particles, ds_*, 1282 built-ins
     ├── extensions/                # gm_extensions: core registry/SDK (core/, shared/, cmake/) + auto-discovered native modules (modules/*)
-    └── app/                       # gmrunner executable (Desktop/WASM) / libmain.so (Android): CLI + reentrant frame loop entrypoint
+    └── app/                       # gm8runner executable (Desktop/WASM) / libmain.so (Android): CLI + reentrant frame loop entrypoint
 ```
 
 ---

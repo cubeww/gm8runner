@@ -10,7 +10,7 @@
 #include <android/log.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -69,7 +69,7 @@ void Logger::write(LogLevel level, std::string_view category, std::string_view m
     }
     __android_log_print(
         prio,
-        "gmrunner",
+        "gm8runner",
         "[%.*s] %.*s",
         static_cast<int>(category.size()),
         category.data(),
@@ -120,4 +120,4 @@ void Logger::writef(LogLevel level, std::string_view category, const char* fmt, 
     write(level, category, std::string_view(heap_buf.data(), static_cast<usize>(needed)));
 }
 
-} // namespace gm
+} // namespace gm8

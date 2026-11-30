@@ -30,7 +30,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct TextFileHandle {
     bool open = false;
@@ -702,4 +702,4 @@ private:
     return (i < args.size() && args[i].is_string()) ? std::string_view(args[i].as_string()) : def;
 }
 
-} // namespace gm
+} // namespace gm8

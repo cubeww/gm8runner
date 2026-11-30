@@ -3,7 +3,7 @@
 #include <cctype>
 #include <cstdlib>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -288,4 +288,4 @@ Result<LexResult> lex_gml(std::string_view source) {
     return out;
 }
 
-} // namespace gm
+} // namespace gm8

@@ -42,4 +42,4 @@ else()
     target_link_libraries(gm_graphics PRIVATE glad_gl_core_33)
 endif()
 
-gmrunner_apply_warnings(gm_graphics)
+gm8runner_apply_warnings(gm_graphics)

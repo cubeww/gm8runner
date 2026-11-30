@@ -17,7 +17,7 @@
 #include <cstring>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -2358,4 +2358,4 @@ void GmModalDialogs::render(
     impl_->device->restore_render_state(saved);
 }
 
-} // namespace gm
+} // namespace gm8

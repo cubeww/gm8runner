@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class TrackerFormat : u8 {
     Unknown = 0,
@@ -131,4 +131,4 @@ private:
     bool finished_ = false;
 };
 
-} // namespace gm
+} // namespace gm8

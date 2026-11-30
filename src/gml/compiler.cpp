@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1410,4 +1410,4 @@ void print_compile_summary(const CompiledProgram& prog, bool verbose) {
     }
 }
 
-} // namespace gm
+} // namespace gm8

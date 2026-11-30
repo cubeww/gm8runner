@@ -14,7 +14,7 @@
 #include <ctime>
 #include <filesystem>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1862,4 +1862,4 @@ void Runner::register_builtins_core() {
     });
 }
 
-} // namespace gm
+} // namespace gm8

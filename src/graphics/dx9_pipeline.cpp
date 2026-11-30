@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -555,7 +555,7 @@ i32 Dx9Pipeline::create_vertex_buffer(std::span<const u8> bytes, u32 stride) {
     rec.vbo = vbo;
     rec.stride = std::max(1u, stride);
     rec.size_bytes = static_cast<u32>(bytes.size());
-#if GMRUNNER_USE_GLES3
+#if GM8RUNNER_USE_GLES3
     rec.cpu_copy.assign(bytes.begin(), bytes.end());
 #endif
     const i32 id = ++next_vbuf_id_;
@@ -717,7 +717,7 @@ bool Dx9Pipeline::draw_vertex_buffer(
             case 2:  comps = 3; gl_type = GL_FLOAT; break;
             case 3:  comps = 4; gl_type = GL_FLOAT; break;
             case 4: // D3DCOLOR (BGRA8 normalized)
-#if !GMRUNNER_USE_GLES3
+#if !GM8RUNNER_USE_GLES3
                 comps = GL_BGRA;
                 gl_type = GL_UNSIGNED_BYTE;
                 normalized = GL_TRUE;
@@ -776,4 +776,4 @@ bool Dx9Pipeline::draw_vertex_buffer(
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

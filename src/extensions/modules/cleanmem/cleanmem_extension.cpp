@@ -13,7 +13,7 @@
 #include <unistd.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -66,4 +66,4 @@ std::unique_ptr<IExtension> create_cleanmem_extension() {
     return std::make_unique<CleanMemExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class TokenKind : u8 {
     Eof = 0,
@@ -101,4 +101,4 @@ struct LexResult {
 
 [[nodiscard]] Result<LexResult> lex_gml(std::string_view source);
 
-} // namespace gm
+} // namespace gm8

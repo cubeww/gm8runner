@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -457,4 +457,4 @@ std::unique_ptr<IExtension> create_maizemusic_extension() {
     return std::make_unique<MaizeMusicExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

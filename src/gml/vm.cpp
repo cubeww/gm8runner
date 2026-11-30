@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -856,4 +856,4 @@ Result<RValue> GmlVm::execute(
     return statement_result;
 }
 
-} // namespace gm
+} // namespace gm8

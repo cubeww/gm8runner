@@ -7,7 +7,7 @@
 #include <limits>
 #include <queue>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -626,4 +626,4 @@ bool MpGridManager::find_path(
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

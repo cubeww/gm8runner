@@ -15,7 +15,7 @@
 #include <memory>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -416,4 +416,4 @@ bool rasterize_gm_font(FontData& font, u32 default_codepage) {
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

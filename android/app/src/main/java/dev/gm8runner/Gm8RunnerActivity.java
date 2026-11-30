@@ -1,4 +1,4 @@
-package dev.gmrunner;
+package dev.gm8runner;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -9,11 +9,11 @@ import org.libsdl.app.SDLActivity;
 import java.util.ArrayList;
 
 /**
- * SDL3 activity hosting the native gmrunner C++20 runtime (libSDL3.so + libmain.so).
+ * SDL3 activity hosting the native gm8runner C++20 runtime (libSDL3.so + libmain.so).
  */
-public class GmRunnerActivity extends SDLActivity {
-    public static final String EXTRA_GAME_PATH = "dev.gmrunner.EXTRA_GAME_PATH";
-    public static final String EXTRA_SAVE_DIR = "dev.gmrunner.EXTRA_SAVE_DIR";
+public class Gm8RunnerActivity extends SDLActivity {
+    public static final String EXTRA_GAME_PATH = "dev.gm8runner.EXTRA_GAME_PATH";
+    public static final String EXTRA_SAVE_DIR = "dev.gm8runner.EXTRA_SAVE_DIR";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

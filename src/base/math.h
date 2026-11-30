@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace gm {
+namespace gm8 {
 
 inline constexpr f64 kPi = 3.14159265358979323846;
 inline constexpr f64 kDegToRad = kPi / 180.0;
@@ -120,4 +120,4 @@ struct ColorRGBA {
     return static_cast<u32>(r) | (static_cast<u32>(g) << 8u) | (static_cast<u32>(b) << 16u);
 }
 
-} // namespace gm
+} // namespace gm8

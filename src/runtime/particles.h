@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct ParticleType {
     i32 shape = 0; // pt_shape_*
@@ -196,4 +196,4 @@ private:
     GmlRandom& rng_;
 };
 
-} // namespace gm
+} // namespace gm8

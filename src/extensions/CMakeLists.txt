@@ -1,5 +1,5 @@
-set_property(GLOBAL PROPERTY GMRUNNER_EXTENSION_TARGETS "")
-set_property(GLOBAL PROPERTY GMRUNNER_EXTENSION_ENTRIES "")
+set_property(GLOBAL PROPERTY GM8RUNNER_EXTENSION_TARGETS "")
+set_property(GLOBAL PROPERTY GM8RUNNER_EXTENSION_ENTRIES "")
 
 # ---------------------------------------------------------------------------
 # Core extension framework & shared service headers
@@ -25,7 +25,7 @@ target_link_libraries(gm_extensions_core
         gm_graphics
         gm_audio
 )
-gmrunner_apply_warnings(gm_extensions_core)
+gm8runner_apply_warnings(gm_extensions_core)
 
 # ---------------------------------------------------------------------------
 # Auto-discover extension modules under src/extensions/modules/<name>/
@@ -46,8 +46,8 @@ endforeach()
 # Generate deterministic compile-time registration glue (safe against static
 # library linker dead-stripping across MSVC, GCC, Clang, Emscripten, and NDK)
 # ---------------------------------------------------------------------------
-get_property(_gm_ext_targets GLOBAL PROPERTY GMRUNNER_EXTENSION_TARGETS)
-get_property(_gm_ext_entries GLOBAL PROPERTY GMRUNNER_EXTENSION_ENTRIES)
+get_property(_gm_ext_targets GLOBAL PROPERTY GM8RUNNER_EXTENSION_TARGETS)
+get_property(_gm_ext_entries GLOBAL PROPERTY GM8RUNNER_EXTENSION_ENTRIES)
 list(SORT _gm_ext_entries)
 
 set(_ext_decls "")
@@ -66,7 +66,7 @@ file(CONFIGURE OUTPUT "${_generated_cpp}" CONTENT
 
 #include <memory>
 
-namespace gm {
+namespace gm8 {
 
 @_ext_decls@
 void ExtensionRegistry::register_compiled_extensions() {
@@ -74,7 +74,7 @@ void ExtensionRegistry::register_compiled_extensions() {
 @_ext_calls@    log_registered_summary();
 }
 
-} // namespace gm
+} // namespace gm8
 " @ONLY)
 
 # ---------------------------------------------------------------------------
@@ -89,4 +89,4 @@ target_link_libraries(gm_extensions
     PUBLIC
         gm_extensions_core
 )
-gmrunner_apply_warnings(gm_extensions)
+gm8runner_apply_warnings(gm_extensions)

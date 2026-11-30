@@ -12,7 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class TouchControlKind : u8 {
     Button = 0, // Virtual keyboard button (single/combo key, hold or latch toggle)
@@ -246,4 +246,4 @@ private:
     f32 resize_start_size_ = 0.067f;
 };
 
-} // namespace gm
+} // namespace gm8

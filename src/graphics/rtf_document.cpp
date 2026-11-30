@@ -6,7 +6,7 @@
 #include <cctype>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -555,4 +555,4 @@ RtfDocument parse_rtf_or_plain_text(std::string_view raw, u32 default_codepage, 
     return doc;
 }
 
-} // namespace gm
+} // namespace gm8

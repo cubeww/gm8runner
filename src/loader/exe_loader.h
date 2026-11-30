@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct LoadOptions {
     VersionMode version_override = VersionMode::Auto;
@@ -43,4 +43,4 @@ public:
 // Prints a structured human-readable summary of a loaded GameData (--inspect).
 void print_game_inspect(const GameData& game, bool verbose = false);
 
-} // namespace gm
+} // namespace gm8

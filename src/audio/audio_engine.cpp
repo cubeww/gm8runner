@@ -17,7 +17,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -2725,4 +2725,4 @@ void AudioEngine::mix_frames(f32* out_stereo, u32 frame_count) noexcept {
     }
 }
 
-} // namespace gm
+} // namespace gm8

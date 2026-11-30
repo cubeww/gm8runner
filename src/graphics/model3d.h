@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // 36-byte fixed-function 3D/2D vertex layout (mirrors D3D8 FVF=338: XYZ | NORMAL | TEX1 | DIFFUSE).
 struct Vertex3D {
@@ -132,4 +132,4 @@ private:
     std::vector<Model3DData> models_;
 };
 
-} // namespace gm
+} // namespace gm8

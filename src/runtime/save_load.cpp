@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -951,4 +951,4 @@ bool Runner::load_game(std::string_view path) {
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

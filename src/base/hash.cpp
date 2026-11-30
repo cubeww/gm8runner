@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -278,4 +278,4 @@ std::string hex_encode(std::span<const u8> bytes, bool uppercase) {
     return out;
 }
 
-} // namespace gm
+} // namespace gm8

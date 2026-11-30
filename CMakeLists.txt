@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(gmrunner
+project(gm8runner
     VERSION 0.1.0
     DESCRIPTION "Cross-platform GameMaker 8.0 / 8.1 / 8.2 Runner"
     LANGUAGES C CXX
@@ -13,11 +13,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
-option(GMRUNNER_MACOS_BUNDLE "Build gmrunner as a macOS .app bundle" OFF)
-set(GMRUNNER_WASM_ASYNC_MODE "ASYNCIFY" CACHE STRING "WebAssembly async execution mode (ASYNCIFY or JSPI)")
-set_property(CACHE GMRUNNER_WASM_ASYNC_MODE PROPERTY STRINGS ASYNCIFY JSPI)
+option(GM8RUNNER_MACOS_BUNDLE "Build gm8runner as a macOS .app bundle" OFF)
+set(GM8RUNNER_WASM_ASYNC_MODE "ASYNCIFY" CACHE STRING "WebAssembly async execution mode (ASYNCIFY or JSPI)")
+set_property(CACHE GM8RUNNER_WASM_ASYNC_MODE PROPERTY STRINGS ASYNCIFY JSPI)
 
-function(gmrunner_apply_warnings target_name)
+function(gm8runner_apply_warnings target_name)
     if(MSVC)
         target_compile_options(${target_name} PRIVATE /W4 /permissive- /utf-8)
     else()

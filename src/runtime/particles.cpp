@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -709,4 +709,4 @@ std::vector<std::pair<i32, f64>> ParticleManager::auto_draw_systems() const {
     return out;
 }
 
-} // namespace gm
+} // namespace gm8

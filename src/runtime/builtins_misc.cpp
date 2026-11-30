@@ -8,7 +8,7 @@
 #include <string>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -617,4 +617,4 @@ void Runner::register_builtins_misc() {
     });
 }
 
-} // namespace gm
+} // namespace gm8

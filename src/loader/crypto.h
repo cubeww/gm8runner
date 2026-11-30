@@ -7,7 +7,7 @@
 #include <span>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Parses PE32 headers to find the byte offset immediately after the last PE section.
 // Returns 0 if the buffer is not a valid PE image.
@@ -66,4 +66,4 @@ struct SudalvRunnerInfo {
 // Decrypts GM7 / Extension swap-cipher payload in-place (CStream.Decrypt).
 void decrypt_gm7_swap(i32 key, std::span<u8> buf, usize start_pos) noexcept;
 
-} // namespace gm
+} // namespace gm8

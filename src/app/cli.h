@@ -6,7 +6,7 @@
 #include <optional>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 struct CliOptions {
     std::string game_path;
@@ -30,4 +30,4 @@ struct CliOptions {
 [[nodiscard]] Result<CliOptions> parse_cli(int argc, char** argv);
 void print_cli_help();
 
-} // namespace gm
+} // namespace gm8

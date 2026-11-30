@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Shared in-memory buffer registry for gm82buf and cross-extension pseudo-address access
 // (gm82core include_file_get_buffer, gm82dx8/gm82dx9 surface/light/matrix buffer transfers,
@@ -114,4 +114,4 @@ private:
     u32 next_view_id_ = 1;
 };
 
-} // namespace gm
+} // namespace gm8

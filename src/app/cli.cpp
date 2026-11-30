@@ -4,14 +4,14 @@
 #include <cstdlib>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 void print_cli_help() {
     std::printf(
-        "gmrunner - Cross-platform GameMaker 8.0 / 8.1 / 8.2 Runner\n"
+        "gm8runner - Cross-platform GameMaker 8.0 / 8.1 / 8.2 Runner\n"
         "\n"
         "Usage:\n"
-        "  gmrunner [options] [game.exe | game.zip | game_dir]\n"
+        "  gm8runner [options] [game.exe | game.zip | game_dir]\n"
         "\n"
         "Options:\n"
         "  -h, --help             Show this help message\n"
@@ -111,4 +111,4 @@ Result<CliOptions> parse_cli(int argc, char** argv) {
     return opts;
 }
 
-} // namespace gm
+} // namespace gm8

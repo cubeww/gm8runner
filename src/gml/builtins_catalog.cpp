@@ -3,7 +3,7 @@
 #include <array>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1874,4 +1874,4 @@ const BuiltinFuncInfo* BuiltinsCatalog::function_by_id(u32 id) noexcept {
     return (id < kBuiltinFuncs.size()) ? &kBuiltinFuncs[id] : nullptr;
 }
 
-} // namespace gm
+} // namespace gm8

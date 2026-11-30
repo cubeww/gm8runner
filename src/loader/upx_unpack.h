@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 inline constexpr usize kMaxUpxImageSize = 512u * 1024u * 1024u;
 
@@ -23,4 +23,4 @@ inline constexpr usize kMaxUpxImageSize = 512u * 1024u * 1024u;
 // resources, and original PE sections while preserving the entire overlay.
 [[nodiscard]] Result<std::vector<u8>> unpack_upx_pe(std::span<const u8> data);
 
-} // namespace gm
+} // namespace gm8

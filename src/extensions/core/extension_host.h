@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Clean host interface implemented by gm_runtime::Runner so gm_extensions stays
 // decoupled from gm_runtime with zero circular CMake dependencies.
@@ -52,4 +52,4 @@ public:
     [[nodiscard]] virtual std::vector<std::string> ext_instance_var_names(i32 inst_id) const = 0;
 };
 
-} // namespace gm
+} // namespace gm8

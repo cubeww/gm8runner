@@ -2,7 +2,7 @@
 
 #include "base/types.h"
 
-namespace gm {
+namespace gm8 {
 
 class Platform {
 public:
@@ -13,4 +13,4 @@ public:
     static void set_application_title(const std::string& title);
 };
 
-} // namespace gm
+} // namespace gm8

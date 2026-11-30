@@ -1,7 +1,7 @@
-# Helper macro for declaring self-contained gmrunner extension modules under src/extensions/modules/<name>/.
+# Helper macro for declaring self-contained gm8runner extension modules under src/extensions/modules/<name>/.
 #
 # Example:
-#   gmrunner_add_extension(
+#   gm8runner_add_extension(
 #       NAME cleanmem
 #       FACTORY create_cleanmem_extension
 #       SOURCES cleanmem_extension.cpp
@@ -18,7 +18,7 @@
 #   WIN32_LIBS / UNIX_LIBS / APPLE_LIBS ... - Platform-specific private link libraries
 #   COMPILE_DEFINITIONS ...  - Private preprocessor definitions
 
-function(gmrunner_add_extension)
+function(gm8runner_add_extension)
     cmake_parse_arguments(EXT
         ""
         "NAME;FACTORY;OPTION;DEFAULT;PRIORITY"
@@ -27,10 +27,10 @@ function(gmrunner_add_extension)
     )
 
     if(NOT EXT_NAME)
-        message(FATAL_ERROR "gmrunner_add_extension: NAME is required")
+        message(FATAL_ERROR "gm8runner_add_extension: NAME is required")
     endif()
     if(NOT EXT_SOURCES)
-        message(FATAL_ERROR "gmrunner_add_extension(${EXT_NAME}): SOURCES is required")
+        message(FATAL_ERROR "gm8runner_add_extension(${EXT_NAME}): SOURCES is required")
     endif()
     if(NOT EXT_FACTORY)
         set(EXT_FACTORY "create_${EXT_NAME}_extension")
@@ -72,7 +72,7 @@ function(gmrunner_add_extension)
         target_link_libraries(${_target} PRIVATE ${EXT_APPLE_LIBS})
     endif()
 
-    gmrunner_apply_warnings(${_target})
+    gm8runner_apply_warnings(${_target})
 
     if(EXT_THIRD_PARTY_SOURCES)
         set(_tp_target "gm_ext_${EXT_NAME}_third_party")
@@ -102,6 +102,6 @@ function(gmrunner_add_extension)
         string(LENGTH "${_prio_shifted}" _prio_len)
     endwhile()
 
-    set_property(GLOBAL APPEND PROPERTY GMRUNNER_EXTENSION_TARGETS "${_target}")
-    set_property(GLOBAL APPEND PROPERTY GMRUNNER_EXTENSION_ENTRIES "${_prio_shifted}:${EXT_NAME}:${EXT_FACTORY}")
+    set_property(GLOBAL APPEND PROPERTY GM8RUNNER_EXTENSION_TARGETS "${_target}")
+    set_property(GLOBAL APPEND PROPERTY GM8RUNNER_EXTENSION_ENTRIES "${_prio_shifted}:${EXT_NAME}:${EXT_FACTORY}")
 endfunction()

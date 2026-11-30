@@ -13,7 +13,7 @@
 #include <cstdlib>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -85,7 +85,7 @@ EM_ASYNC_JS(int, js_webfs_read_file, (const char* path_ptr, uint8_t* dst, int ma
         HEAPU8.set(bytes.subarray(0, n), dst);
         return n;
     } catch (err) {
-        console.error('[gmrunner] js_webfs_read_file error:', err);
+        console.error('[gm8runner] js_webfs_read_file error:', err);
         return -1;
     }
 });
@@ -114,7 +114,7 @@ EM_ASYNC_JS(int, js_webzip_read_range, (double offset, uint8_t* dst, int len), {
         HEAPU8.set(bytes.subarray(0, len), dst);
         return 1;
     } catch (err) {
-        console.error('[gmrunner] js_webzip_read_range error:', err);
+        console.error('[gm8runner] js_webzip_read_range error:', err);
         return 0;
     }
 });
@@ -129,7 +129,7 @@ EM_ASYNC_JS(int, js_web_mount_persist, (const char* game_key_ptr), {
         try {
             return (await Module.gmMountPersist(gameKey)) ? 1 : 0;
         } catch (err) {
-            console.warn('[gmrunner] gmMountPersist failed:', err);
+            console.warn('[gm8runner] gmMountPersist failed:', err);
             return 0;
         }
     }
@@ -144,7 +144,7 @@ EM_ASYNC_JS(int, js_web_mount_persist, (const char* game_key_ptr), {
         try { FS.mkdir(sub); } catch (_) {}
         return 1;
     } catch (err) {
-        console.warn('[gmrunner] fallback IDBFS mount failed:', err);
+        console.warn('[gm8runner] fallback IDBFS mount failed:', err);
         return 0;
     }
 });
@@ -633,6 +633,6 @@ bool web_rasterize_glyph(
     return true;
 }
 
-} // namespace gm
+} // namespace gm8
 
 #endif // __EMSCRIPTEN__

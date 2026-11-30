@@ -1,2 +1,2 @@
-rootProject.name = "gmrunner"
+rootProject.name = "gm8runner"
 include(":app")

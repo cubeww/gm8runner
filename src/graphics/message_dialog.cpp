@@ -18,7 +18,7 @@
 #include <cstring>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -2087,4 +2087,4 @@ void MessageDialog::render(
     device_->restore_render_state(saved_state);
 }
 
-} // namespace gm
+} // namespace gm8

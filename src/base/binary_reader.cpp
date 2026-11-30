@@ -3,7 +3,7 @@
 
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 Result<void> BinaryReader::seek(usize offset) noexcept {
     if (offset > data_.size()) {
@@ -142,4 +142,4 @@ Result<std::vector<u8>> BinaryReader::read_compressed_stream() {
     return zlib_decompress(span_res.value());
 }
 
-} // namespace gm
+} // namespace gm8

@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 // Maps Windows GDI FONT CHARSET ID (stored in GMFont (First >> 16) & 0xFF)
 // to its corresponding Windows codepage number.
@@ -39,4 +39,4 @@ void register_platform_codepage_hooks(CodepageToUtf8Hook to_utf8, Utf8ToCodepage
 
 [[nodiscard]] std::string ascii_to_lower(std::string_view str);
 
-} // namespace gm
+} // namespace gm8

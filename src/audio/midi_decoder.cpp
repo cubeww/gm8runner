@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -285,4 +285,4 @@ u32 MidiPlayer::render(f32* out_stereo, u32 frame_count, bool loop) noexcept {
     return offset;
 }
 
-} // namespace gm
+} // namespace gm8

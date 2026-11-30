@@ -62,7 +62,7 @@
       "binaryDir": "${sourceDir}/build/macos-bundle-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "GMRUNNER_MACOS_BUNDLE": "ON"
+        "GM8RUNNER_MACOS_BUNDLE": "ON"
       }
     },
     {
@@ -73,7 +73,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-        "GMRUNNER_WASM_ASYNC_MODE": "ASYNCIFY"
+        "GM8RUNNER_WASM_ASYNC_MODE": "ASYNCIFY"
       }
     },
     {
@@ -84,7 +84,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
-        "GMRUNNER_WASM_ASYNC_MODE": "JSPI"
+        "GM8RUNNER_WASM_ASYNC_MODE": "JSPI"
       }
     },
     {

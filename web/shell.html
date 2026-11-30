@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>gmrunner — GameMaker 8.0 / 8.1 / 8.2 WebAssembly Runtime</title>
-    <link rel="stylesheet" href="gmrunner_web.css" />
+    <title>gm8runner — GameMaker 8.0 / 8.1 / 8.2 WebAssembly Runtime</title>
+    <link rel="stylesheet" href="gm8runner_web.css" />
 </head>
 <body>
     <header class="topbar">
         <div class="brand">
-            <span class="brand-title">gmrunner</span>
+            <span class="brand-title">gm8runner</span>
             <span class="badge" id="storage-badge">Storage: --</span>
             <span class="status-text" id="status-text">Initializing WebAssembly...</span>
         </div>
@@ -30,7 +30,7 @@
 
         <div class="launcher-overlay" id="launcher-overlay">
             <div class="launcher-card">
-                <h1>gmrunner WebAssembly</h1>
+                <h1>gm8runner WebAssembly</h1>
                 <p>Drop a <strong>GameMaker 8.0 / 8.1 / 8.2</strong> game folder, a <code>.zip</code> archive, or a standalone <code>.exe</code> anywhere on this page.</p>
                 <p class="hint">
                     Folders and <code>.zip</code> archives are mounted lazily on demand — large multi-file games (including 1 GB+ external audio/asset libraries) open immediately without copying all files into RAM.
@@ -47,7 +47,7 @@
         <input id="input-file" type="file" accept=".zip,.exe" hidden />
     </main>
 
-    <script src="gmrunner_web.js"></script>
+    <script src="gm8runner_web.js"></script>
     {{{ SCRIPT }}}
 </body>
 </html>

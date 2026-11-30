@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -67,4 +67,4 @@ std::unique_ptr<IExtension> create_gm82drag_extension() {
     return std::make_unique<Gm82DragExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

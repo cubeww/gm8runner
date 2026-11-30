@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <array>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -125,4 +125,4 @@ Result<std::vector<u8>> raw_deflate(std::span<const u8> raw, int level) {
     return deflate_impl(raw, level, -MAX_WBITS);
 }
 
-} // namespace gm
+} // namespace gm8

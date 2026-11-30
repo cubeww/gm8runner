@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct RtfRun {
     std::string text_utf8;
@@ -39,4 +39,4 @@ struct RtfDocument {
     u32 default_codepage,
     u32 default_color_bgr = 0x000000u);
 
-} // namespace gm
+} // namespace gm8

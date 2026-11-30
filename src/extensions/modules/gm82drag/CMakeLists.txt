@@ -1,4 +1,4 @@
-gmrunner_add_extension(
+gm8runner_add_extension(
     NAME gm82drag
     FACTORY create_gm82drag_extension
     SOURCES gm82drag_extension.cpp

@@ -13,7 +13,7 @@
 #include <limits>
 #include <sstream>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -4520,4 +4520,4 @@ bool Runner::room_set_code(i32 room_idx, std::string_view code) {
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

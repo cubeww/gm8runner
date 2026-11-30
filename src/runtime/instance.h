@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct Instance {
     i32 id = 0;
@@ -151,4 +151,4 @@ struct SavedRoomState {
     std::string caption;
 };
 
-} // namespace gm
+} // namespace gm8

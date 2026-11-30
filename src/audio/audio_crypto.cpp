@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -139,4 +139,4 @@ Result<std::vector<WasdEntry>> unpack_wasd_archive(std::span<const u8> archive_b
     return entries;
 }
 
-} // namespace gm
+} // namespace gm8

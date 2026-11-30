@@ -6,7 +6,7 @@
 #include <span>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 struct BuiltinConstantInfo {
     std::string_view name;
@@ -40,4 +40,4 @@ public:
     [[nodiscard]] static const BuiltinFuncInfo* function_by_id(u32 id) noexcept;
 };
 
-} // namespace gm
+} // namespace gm8

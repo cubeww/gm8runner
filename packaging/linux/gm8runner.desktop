@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=gmrunner
+Name=gm8runner
 Comment=Cross-platform GameMaker 8.0 / 8.1 / 8.2 Runtime
-Exec=gmrunner %f
+Exec=gm8runner %f
 Terminal=false
 Categories=Game;Emulator;
 MimeType=application/x-ms-dos-executable;application/zip;

@@ -10,7 +10,7 @@
 #include <cstdio>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1163,4 +1163,4 @@ void Runner::register_builtins_graphics() {
     });
 }
 
-} // namespace gm
+} // namespace gm8

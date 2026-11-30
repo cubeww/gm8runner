@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1097,4 +1097,4 @@ void Runner::register_builtins_actions() {
     register_builtin("action_cd_playing", [](Runner&, i32, i32, std::span<const RValue>) { return RValue(false); });
 }
 
-} // namespace gm
+} // namespace gm8

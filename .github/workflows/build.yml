@@ -1,4 +1,4 @@
-name: Build gmrunner (5 Platforms)
+name: Build gm8runner (5 Platforms)
 
 on:
   push:
@@ -19,8 +19,8 @@ jobs:
           cmake --build --preset windows-x64-release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: gmrunner-windows-x64
-          path: build/windows-x64-release/bin/gmrunner.exe
+          name: gm8runner-windows-x64
+          path: build/windows-x64-release/bin/gm8runner.exe
 
   linux-x64:
     runs-on: ubuntu-latest
@@ -41,8 +41,8 @@ jobs:
           cmake --build --preset linux-x64-release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: gmrunner-linux-x64
-          path: build/linux-x64-release/bin/gmrunner
+          name: gm8runner-linux-x64
+          path: build/linux-x64-release/bin/gm8runner
 
   macos:
     runs-on: macos-latest
@@ -58,8 +58,8 @@ jobs:
           cmake --build --preset macos-bundle-release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: gmrunner-macos-app
-          path: build/macos-bundle-release/bin/gmrunner.app
+          name: gm8runner-macos-app
+          path: build/macos-bundle-release/bin/gm8runner.app
 
   wasm:
     runs-on: ubuntu-latest
@@ -76,13 +76,13 @@ jobs:
           cmake --build --preset wasm-release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: gmrunner-wasm
+          name: gm8runner-wasm
           path: |
-            build/wasm-release/bin/gmrunner.html
-            build/wasm-release/bin/gmrunner.js
-            build/wasm-release/bin/gmrunner.wasm
-            build/wasm-release/bin/gmrunner_web.js
-            build/wasm-release/bin/gmrunner_web.css
+            build/wasm-release/bin/gm8runner.html
+            build/wasm-release/bin/gm8runner.js
+            build/wasm-release/bin/gm8runner.wasm
+            build/wasm-release/bin/gm8runner_web.js
+            build/wasm-release/bin/gm8runner_web.css
 
   android-arm64:
     runs-on: ubuntu-latest
@@ -100,7 +100,7 @@ jobs:
           cmake --build --preset android-arm64-release --parallel
       - uses: actions/upload-artifact@v4
         with:
-          name: gmrunner-android-arm64
+          name: gm8runner-android-arm64
           path: |
             build/android-arm64-release/lib/libSDL3.so
             build/android-arm64-release/lib/libmain.so

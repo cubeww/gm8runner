@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdio>
 
-namespace gm {
+namespace gm8 {
 
 std::string format_gm_real(f64 v) {
     if (!std::isfinite(v)) return "0";
@@ -258,4 +258,4 @@ std::string RValue::to_debug_string() const {
     return std::string(buf);
 }
 
-} // namespace gm
+} // namespace gm8

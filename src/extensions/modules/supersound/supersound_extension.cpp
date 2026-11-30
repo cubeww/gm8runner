@@ -9,7 +9,7 @@
 #include <string>
 #include <unordered_map>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -278,4 +278,4 @@ std::unique_ptr<IExtension> create_supersound_extension() {
     return std::make_unique<SuperSoundExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

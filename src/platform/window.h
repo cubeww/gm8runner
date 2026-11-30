@@ -14,10 +14,10 @@ struct SDL_Window;
 struct SDL_GLContextState;
 struct SDL_Cursor;
 
-namespace gm {
+namespace gm8 {
 
 struct WindowConfig {
-    std::string title = "gmrunner";
+    std::string title = "gm8runner";
     i32 width = 800;
     i32 height = 608;
     bool resizable = true;
@@ -281,4 +281,4 @@ private:
     InputState input_{};
 };
 
-} // namespace gm
+} // namespace gm8

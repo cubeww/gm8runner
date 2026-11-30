@@ -1,4 +1,4 @@
-gmrunner_add_extension(
+gm8runner_add_extension(
     NAME cleanmem
     FACTORY create_cleanmem_extension
     SOURCES cleanmem_extension.cpp

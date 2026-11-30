@@ -5,7 +5,7 @@
 #include <array>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 struct TextureHandle {
     u32 id = 0;
@@ -155,4 +155,4 @@ struct GraphicsCaps {
     bool is_gles = false;
 };
 
-} // namespace gm
+} // namespace gm8

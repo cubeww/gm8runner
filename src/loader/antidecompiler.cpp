@@ -7,7 +7,7 @@
 #include <cstring>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -313,4 +313,4 @@ Result<AntiDecompilerResult> try_decrypt_antidecompiler(
     return Error{"AntiDecompiler GM 8.1 stub detected, but inner GM 8.1 WAD verification failed"};
 }
 
-} // namespace gm
+} // namespace gm8

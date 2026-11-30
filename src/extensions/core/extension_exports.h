@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // C++20 transparent string hash enabling zero-allocation std::string_view lookups.
 struct TransparentStringHash {
@@ -423,4 +423,4 @@ private:
     std::deque<std::string> const_strings_;
 };
 
-} // namespace gm
+} // namespace gm8

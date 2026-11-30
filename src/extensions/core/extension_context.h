@@ -11,7 +11,7 @@
 #include <string_view>
 #include <type_traits>
 
-namespace gm {
+namespace gm8 {
 
 // GM8 runtime external_define value types: ty_real = 0, ty_string = 1.
 enum class ExternalValueType : i32 {
@@ -199,4 +199,4 @@ template <typename Ret>
 
 } // namespace detail
 
-} // namespace gm
+} // namespace gm8

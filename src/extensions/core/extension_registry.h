@@ -13,7 +13,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 class ExtensionRegistry : public NonCopyable {
 public:
@@ -141,4 +141,4 @@ private:
     std::unordered_set<std::string> warned_missing_;
 };
 
-} // namespace gm
+} // namespace gm8

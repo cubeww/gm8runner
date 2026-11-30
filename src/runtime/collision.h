@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Resolves the sprite & collision mask currently active on an instance (respecting mask_index & subimage).
 [[nodiscard]] const SpriteData* instance_mask_sprite(const Instance& inst, const GameData& game) noexcept;
@@ -80,4 +80,4 @@ private:
     i32 next_id_ = 0;
 };
 
-} // namespace gm
+} // namespace gm8

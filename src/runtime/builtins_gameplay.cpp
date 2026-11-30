@@ -10,7 +10,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -2449,4 +2449,4 @@ void Runner::register_builtins_gameplay() {
     });
 }
 
-} // namespace gm
+} // namespace gm8

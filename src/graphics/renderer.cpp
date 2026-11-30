@@ -18,7 +18,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -3451,4 +3451,4 @@ Result<Bitmap32> Renderer::decode_image_to_bgra(std::span<const u8> encoded_byte
     return bmp;
 }
 
-} // namespace gm
+} // namespace gm8

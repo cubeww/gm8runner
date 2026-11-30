@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct VfsDirEntry {
     std::string name;
@@ -33,4 +33,4 @@ public:
     [[nodiscard]] virtual std::string display_name() const = 0;
 };
 
-} // namespace gm
+} // namespace gm8

@@ -9,9 +9,9 @@ cmake --preset macos-bundle-release
 cmake --build --preset macos-bundle-release --parallel
 
 mkdir -p "${DIST_DIR}"
-APP_PATH="${BUILD_DIR}/bin/gmrunner.app"
-DMG_PATH="${DIST_DIR}/gmrunner-macos.dmg"
+APP_PATH="${BUILD_DIR}/bin/gm8runner.app"
+DMG_PATH="${DIST_DIR}/gm8runner-macos.dmg"
 
 rm -f "${DMG_PATH}"
-hdiutil create -volname "gmrunner" -srcfolder "${APP_PATH}" -ov -format UDZO "${DMG_PATH}"
+hdiutil create -volname "gm8runner" -srcfolder "${APP_PATH}" -ov -format UDZO "${DMG_PATH}"
 echo "Packaged ${DMG_PATH}"

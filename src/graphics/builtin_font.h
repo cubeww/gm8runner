@@ -2,7 +2,7 @@
 
 #include "base/types.h"
 
-namespace gm {
+namespace gm8 {
 
 // Minimal 8x8 ASCII 32..127 bitmap font shared by Renderer (GM8 default font -1)
 // and TouchOverlay (virtual button labels and in-overlay layout editor UI).
@@ -105,4 +105,4 @@ inline constexpr u8 kBuiltinFont8x8[96][8] = {
     {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
 };
 
-} // namespace gm
+} // namespace gm8

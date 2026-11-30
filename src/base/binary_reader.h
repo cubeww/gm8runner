@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 class BinaryReader {
 public:
@@ -51,4 +51,4 @@ private:
     usize pos_ = 0;
 };
 
-} // namespace gm
+} // namespace gm8

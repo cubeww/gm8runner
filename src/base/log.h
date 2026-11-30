@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 enum class LogLevel : u8 {
     Trace = 0,
@@ -35,11 +35,11 @@ public:
     static void writef(LogLevel level, std::string_view category, const char* fmt, ...);
 };
 
-} // namespace gm
+} // namespace gm8
 
-#define GM_LOG_TRACE(cat, ...) ::gm::Logger::writef(::gm::LogLevel::Trace, (cat), __VA_ARGS__)
-#define GM_LOG_DEBUG(cat, ...) ::gm::Logger::writef(::gm::LogLevel::Debug, (cat), __VA_ARGS__)
-#define GM_LOG_INFO(cat, ...)  ::gm::Logger::writef(::gm::LogLevel::Info,  (cat), __VA_ARGS__)
-#define GM_LOG_WARN(cat, ...)  ::gm::Logger::writef(::gm::LogLevel::Warn,  (cat), __VA_ARGS__)
-#define GM_LOG_ERROR(cat, ...) ::gm::Logger::writef(::gm::LogLevel::Error, (cat), __VA_ARGS__)
-#define GM_LOG_FATAL(cat, ...) ::gm::Logger::writef(::gm::LogLevel::Fatal, (cat), __VA_ARGS__)
+#define GM_LOG_TRACE(cat, ...) ::gm8::Logger::writef(::gm8::LogLevel::Trace, (cat), __VA_ARGS__)
+#define GM_LOG_DEBUG(cat, ...) ::gm8::Logger::writef(::gm8::LogLevel::Debug, (cat), __VA_ARGS__)
+#define GM_LOG_INFO(cat, ...)  ::gm8::Logger::writef(::gm8::LogLevel::Info,  (cat), __VA_ARGS__)
+#define GM_LOG_WARN(cat, ...)  ::gm8::Logger::writef(::gm8::LogLevel::Warn,  (cat), __VA_ARGS__)
+#define GM_LOG_ERROR(cat, ...) ::gm8::Logger::writef(::gm8::LogLevel::Error, (cat), __VA_ARGS__)
+#define GM_LOG_FATAL(cat, ...) ::gm8::Logger::writef(::gm8::LogLevel::Fatal, (cat), __VA_ARGS__)

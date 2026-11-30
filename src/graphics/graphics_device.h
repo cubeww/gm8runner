@@ -6,7 +6,7 @@
 #include <span>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 using GlProcLoader = void* (*)(const char*);
 
@@ -54,4 +54,4 @@ public:
     virtual void read_pixels_rgba8(i32 x, i32 y, i32 w, i32 h, std::span<u8> out_rgba) = 0;
 };
 
-} // namespace gm
+} // namespace gm8

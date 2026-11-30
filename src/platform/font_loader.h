@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct SystemFontBlob {
     std::vector<u8> data;
@@ -29,4 +29,4 @@ struct SystemFontBlob {
 // missing from the primary font face.
 [[nodiscard]] std::vector<SystemFontBlob> load_system_fallback_fonts(u8 charset);
 
-} // namespace gm
+} // namespace gm8

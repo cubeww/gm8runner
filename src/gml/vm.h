@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 inline constexpr i32 kGmArrayMaxDim = 32000;
 
@@ -195,4 +195,4 @@ private:
     u32 call_depth_ = 0;
 };
 
-} // namespace gm
+} // namespace gm8

@@ -1,4 +1,4 @@
-# gmrunner
+# gm8runner
 
 Cross-platform C++20 runtime for **GameMaker 8.0 / 8.1 / 8.2** games, targeting **Windows, Linux, macOS, WebAssembly, and Android**.
 
@@ -28,10 +28,10 @@ Cross-platform C++20 runtime for **GameMaker 8.0 / 8.1 / 8.2** games, targeting 
 ## Usage
 
 ```bash
-gmrunner [options] [game.exe | game_dir | game.zip]
+gm8runner [options] [game.exe | game_dir | game.zip]
 ```
 
-On desktop, place the game EXE and its assets beside the runner (beside `gmrunner.app` on macOS), then double-click the runner. With no game path, it searches that folder first and the current working directory second. Within each folder it tries larger EXEs first and starts the first GameMaker game it can load.
+On desktop, place the game EXE and its assets beside the runner (beside `gm8runner.app` on macOS), then double-click the runner. With no game path, it searches that folder first and the current working directory second. Within each folder it tries larger EXEs first and starts the first GameMaker game it can load.
 
 | Option | Description |
 | :--- | :--- |
@@ -52,9 +52,9 @@ On desktop, place the game EXE and its assets beside the runner (beside `gmrunne
 | `--trace-dll` | Trace external DLL / extension module calls |
 | `--trace-vfs` | Trace virtual filesystem lookups |
 
-GM 8.0 detection samples text once at load time for Japanese, Simplified and Traditional Chinese, Korean, and Western encodings. Font charsets help resolve uncertain results. Close East Asian matches favor Japanese when the bytes support it. Games with no language clues default to Windows-1252. Run `gmrunner --inspect game.exe` to see the selected codepage and the reason.
+GM 8.0 detection samples text once at load time for Japanese, Simplified and Traditional Chinese, Korean, and Western encodings. Font charsets help resolve uncertain results. Close East Asian matches favor Japanese when the bytes support it. Games with no language clues default to Windows-1252. Run `gm8runner --inspect game.exe` to see the selected codepage and the reason.
 
-On WebAssembly, URL query parameters support `?game=path/to/game.zip`, `?sharp-scale`, and `?codepage=<id>` (e.g. `gmrunner.html?game=game.zip&sharp-scale&codepage=936`).
+On WebAssembly, URL query parameters support `?game=path/to/game.zip`, `?sharp-scale`, and `?codepage=<id>` (e.g. `gm8runner.html?game=game.zip&sharp-scale&codepage=936`).
 
 ## Building
 
@@ -82,12 +82,12 @@ cmake --build --preset <preset> --parallel
 ### Platform Notes
 
 - **Packaging**: `./packaging/linux/package_linux.sh` (Linux tarball) · `./packaging/macos/package_macos.sh` (macOS `.app` + `.dmg`).
-- **WebAssembly**: Serve `build/wasm-release/bin/` over HTTP (e.g. `python3 -m http.server -d build/wasm-release/bin 8080`) and open `gmrunner.html`. Supports dropping a game folder, `.zip`, or `.exe`, or autoloading via `?game=path/to/game.zip`.
+- **WebAssembly**: Serve `build/wasm-release/bin/` over HTTP (e.g. `python3 -m http.server -d build/wasm-release/bin 8080`) and open `gm8runner.html`. Supports dropping a game folder, `.zip`, or `.exe`, or autoloading via `?game=path/to/game.zip`.
 - **Android**: For a full APK with game launcher and SAF `.zip`/`.exe` import, build the Gradle project in [`android/`](android/) via `./gradlew assembleRelease`.
 
 ## Extensions
 
-Many GameMaker 8 games depend on 32-bit x86 Windows `.dll` libraries (via `external_define`/`external_call` or embedded `.gex` packages) for audio, shaders, buffers, networking, physics, and system integration. Because those native Win32 binaries cannot run on 64-bit, Linux, macOS, Android, or WebAssembly targets, `gmrunner` executes the extensions' bundled `.gml` scripts unmodified in the VM while routing native DLL calls through cross-platform C++ modules under `src/extensions/modules/`.
+Many GameMaker 8 games depend on 32-bit x86 Windows `.dll` libraries (via `external_define`/`external_call` or embedded `.gex` packages) for audio, shaders, buffers, networking, physics, and system integration. Because those native Win32 binaries cannot run on 64-bit, Linux, macOS, Android, or WebAssembly targets, `gm8runner` executes the extensions' bundled `.gml` scripts unmodified in the VM while routing native DLL calls through cross-platform C++ modules under `src/extensions/modules/`.
 
 Each extension lives in its own self-contained directory and is auto-discovered by CMake—adding support for a new DLL requires no edits to the core engine. See [`src/extensions/modules/README.md`](src/extensions/modules/README.md) for the template and API guide.
 

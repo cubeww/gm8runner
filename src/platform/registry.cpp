@@ -29,7 +29,7 @@
 #include <unistd.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -52,7 +52,7 @@ bool equal_registry_name(const std::string& lhs, const std::string& rhs) {
 
 const std::filesystem::path& registry_directory() {
     static const auto directory = [] {
-        std::unique_ptr<char, decltype(&SDL_free)> path(SDL_GetPrefPath("gmrunner", "registry"), SDL_free);
+        std::unique_ptr<char, decltype(&SDL_free)> path(SDL_GetPrefPath("gm8runner", "registry"), SDL_free);
         return path ? Vfs::path_from_utf8(path.get()) : std::filesystem::path{};
     }();
     return directory;
@@ -221,4 +221,4 @@ bool Vfs::registry_exists(std::optional<std::string_view> key, std::string_view 
     return access_registry_value(key, name).has_value();
 }
 
-} // namespace gm
+} // namespace gm8

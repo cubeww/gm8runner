@@ -11,7 +11,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class Dx9ShaderStage : u8 {
     Vertex = 0,
@@ -116,4 +116,4 @@ struct Dx9ParsedShader {
 [[nodiscard]] std::string build_ff_compat_ps_glsl(bool gles3);
 [[nodiscard]] std::unordered_set<std::string> ff_compat_vs_output_semantics();
 
-} // namespace gm
+} // namespace gm8

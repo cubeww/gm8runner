@@ -5,7 +5,7 @@
 #include <span>
 #include <unordered_set>
 
-namespace gm {
+namespace gm8 {
 namespace {
 
 template <usize N>
@@ -253,4 +253,4 @@ GameEncoding select_game_encoding(const GameData& game, u32 override_cp) {
     return samples.comments.decide(0, "code comments");
 }
 
-} // namespace gm
+} // namespace gm8

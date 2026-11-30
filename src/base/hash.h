@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 // Reflected CRC-32 (poly 0xEDB88320, init 0xFFFFFFFF, NO final XOR),
 // matching GM 8.1 / 8.2 CStream.CalcCRC used in DecryptWad.
@@ -45,4 +45,4 @@ using Sha1Digest = std::array<u8, 20>;
 
 [[nodiscard]] std::string hex_encode(std::span<const u8> bytes, bool uppercase = false);
 
-} // namespace gm
+} // namespace gm8

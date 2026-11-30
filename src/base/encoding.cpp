@@ -14,7 +14,7 @@
 
 #include <array>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -344,4 +344,4 @@ std::string ascii_to_lower(std::string_view str) {
     return out;
 }
 
-} // namespace gm
+} // namespace gm8

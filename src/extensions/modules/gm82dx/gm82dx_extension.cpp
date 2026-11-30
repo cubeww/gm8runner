@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -936,4 +936,4 @@ std::unique_ptr<IExtension> create_gm82dx_extension() {
     return std::make_unique<Gm82DxExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

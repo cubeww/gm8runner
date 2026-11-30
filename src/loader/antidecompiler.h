@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 enum class AntiDecompilerProfile : u8 {
     GM80 = 0, // gm8.dat (mode 2, destructive 16-byte header)
@@ -45,4 +45,4 @@ void decrypt_antidecompiler_mode2(std::span<u8> ciphertext, u32 key_a, u32 key_b
     std::vector<u8>& exe,
     usize pe_overlay_offset);
 
-} // namespace gm
+} // namespace gm8

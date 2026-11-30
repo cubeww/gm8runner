@@ -9,12 +9,12 @@ Create `src/extensions/modules/myext/`:
 ### 1. `CMakeLists.txt`
 
 ```cmake
-gmrunner_add_extension(
+gm8runner_add_extension(
     NAME myext
     FACTORY create_myext_extension
     SOURCES myext_extension.cpp
     # Optional arguments:
-    # OPTION GMRUNNER_EXT_MYEXT         # Adds a CMake option() toggle
+    # OPTION GM8RUNNER_EXT_MYEXT         # Adds a CMake option() toggle
     # DEFAULT ON                        # Default for OPTION
     # PRIORITY 0                        # Higher registers later (wins DLL alias conflicts)
     # THIRD_PARTY_SOURCES engine/*.cpp  # Compiled with warnings suppressed
@@ -32,7 +32,7 @@ gmrunner_add_extension(
 #include <memory>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -82,7 +82,7 @@ std::unique_ptr<IExtension> create_myext_extension() {
     return std::make_unique<MyExtExtension>();
 }
 
-} // namespace gm
+} // namespace gm8
 ```
 
 ## Advanced Features

@@ -3,7 +3,7 @@
 #include <cmath>
 #include <limits>
 
-namespace gm {
+namespace gm8 {
 
 i64 delphi_round(f64 v) noexcept {
     if (!std::isfinite(v)) {
@@ -41,4 +41,4 @@ f64 delphi_round_f64(f64 v) noexcept {
     return static_cast<f64>(delphi_round(v));
 }
 
-} // namespace gm
+} // namespace gm8

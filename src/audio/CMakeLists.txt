@@ -51,4 +51,4 @@ elseif(UNIX AND NOT EMSCRIPTEN)
     target_link_libraries(gm_audio PRIVATE pthread m dl)
 endif()
 
-gmrunner_apply_warnings(gm_audio)
+gm8runner_apply_warnings(gm_audio)

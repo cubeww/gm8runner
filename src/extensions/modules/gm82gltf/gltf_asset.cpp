@@ -9,7 +9,7 @@
 #include <limits>
 #include <variant>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1350,4 +1350,4 @@ bool gltf_compute_skin_matrices(
     return true;
 }
 
-} // namespace gm
+} // namespace gm8

@@ -6,27 +6,27 @@ if(ANDROID)
         main.cpp
     )
     set(_app_target main)
-elseif(APPLE AND GMRUNNER_MACOS_BUNDLE)
-    add_executable(gmrunner MACOSX_BUNDLE
+elseif(APPLE AND GM8RUNNER_MACOS_BUNDLE)
+    add_executable(gm8runner MACOSX_BUNDLE
         cli.h
         cli.cpp
         main.cpp
     )
-    set_target_properties(gmrunner PROPERTIES
+    set_target_properties(gm8runner PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/packaging/macos/Info.plist.in"
-        MACOSX_BUNDLE_BUNDLE_NAME "gmrunner"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.gmrunner.app"
+        MACOSX_BUNDLE_BUNDLE_NAME "gm8runner"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "dev.gm8runner.app"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     )
-    set(_app_target gmrunner)
+    set(_app_target gm8runner)
 else()
-    add_executable(gmrunner
+    add_executable(gm8runner
         cli.h
         cli.cpp
         main.cpp
     )
-    set(_app_target gmrunner)
+    set(_app_target gm8runner)
 endif()
 
 target_include_directories(${_app_target} PRIVATE ${CMAKE_SOURCE_DIR}/src)
@@ -46,7 +46,7 @@ if(EMSCRIPTEN)
     set_target_properties(${_app_target} PROPERTIES SUFFIX ".html")
     set_property(TARGET ${_app_target} APPEND PROPERTY LINK_DEPENDS
         "${CMAKE_SOURCE_DIR}/web/shell.html"
-        "${CMAKE_SOURCE_DIR}/web/gmrunner_web.js"
+        "${CMAKE_SOURCE_DIR}/web/gm8runner_web.js"
     )
 
     target_link_options(${_app_target} PRIVATE
@@ -60,15 +60,15 @@ if(EMSCRIPTEN)
         "-sMAXIMUM_MEMORY=2147483648"
         "-sFORCE_FILESYSTEM=1"
         "-lidbfs.js"
-        "-sEXPORTED_FUNCTIONS=_main,_gmrunner_web_launch,_gmrunner_web_stop,_gmrunner_web_set_touch_overlay,_gmrunner_web_set_touch_edit_mode,_gmrunner_web_is_touch_editing,_gmrunner_web_set_muted"
+        "-sEXPORTED_FUNCTIONS=_main,_gm8runner_web_launch,_gm8runner_web_stop,_gm8runner_web_set_touch_overlay,_gm8runner_web_set_touch_edit_mode,_gm8runner_web_is_touch_editing,_gm8runner_web_set_muted"
         "-sEXPORTED_RUNTIME_METHODS=FS,IDBFS,ccall,cwrap,UTF8ToString,stringToNewUTF8,HEAPU8"
         "--shell-file" "${CMAKE_SOURCE_DIR}/web/shell.html"
     )
 
-    if(GMRUNNER_WASM_ASYNC_MODE STREQUAL "JSPI")
+    if(GM8RUNNER_WASM_ASYNC_MODE STREQUAL "JSPI")
         target_link_options(${_app_target} PRIVATE
             "-sJSPI=1"
-            "-sJSPI_EXPORTS=gmrunner_web_launch,gmrunner_web_stop,gmrunner_web_frame"
+            "-sJSPI_EXPORTS=gm8runner_web_launch,gm8runner_web_stop,gm8runner_web_frame"
         )
     else()
         target_link_options(${_app_target} PRIVATE
@@ -79,21 +79,21 @@ if(EMSCRIPTEN)
 
     add_custom_command(TARGET ${_app_target} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/web/gmrunner_web.js"
-            "$<TARGET_FILE_DIR:${_app_target}>/gmrunner_web.js"
+            "${CMAKE_SOURCE_DIR}/web/gm8runner_web.js"
+            "$<TARGET_FILE_DIR:${_app_target}>/gm8runner_web.js"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_SOURCE_DIR}/web/gmrunner_web.css"
-            "$<TARGET_FILE_DIR:${_app_target}>/gmrunner_web.css"
-        COMMENT "Copying WebAssembly frontend assets alongside gmrunner.html"
+            "${CMAKE_SOURCE_DIR}/web/gm8runner_web.css"
+            "$<TARGET_FILE_DIR:${_app_target}>/gm8runner_web.css"
+        COMMENT "Copying WebAssembly frontend assets alongside gm8runner.html"
     )
 endif()
 
 if(NOT ANDROID AND NOT EMSCRIPTEN)
-    if(APPLE AND GMRUNNER_MACOS_BUNDLE)
+    if(APPLE AND GM8RUNNER_MACOS_BUNDLE)
         install(TARGETS ${_app_target} BUNDLE DESTINATION .)
     else()
         install(TARGETS ${_app_target} RUNTIME DESTINATION bin)
     endif()
 endif()
 
-gmrunner_apply_warnings(${_app_target})
+gm8runner_apply_warnings(${_app_target})

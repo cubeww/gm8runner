@@ -18,7 +18,7 @@
 #include <timeapi.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -101,4 +101,4 @@ void Clock::yield_ms(u32 ms) {
 #endif
 }
 
-} // namespace gm
+} // namespace gm8

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1145,4 +1145,4 @@ u32 TrackerPlayer::render(f32* out_stereo, u32 frame_count, bool loop) noexcept 
     return frames_written;
 }
 
-} // namespace gm
+} // namespace gm8

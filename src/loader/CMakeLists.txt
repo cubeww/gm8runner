@@ -21,4 +21,4 @@ target_link_libraries(gm_loader
         gm_platform
 )
 
-gmrunner_apply_warnings(gm_loader)
+gm8runner_apply_warnings(gm_loader)

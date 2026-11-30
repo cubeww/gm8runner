@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace gm {
+namespace gm8 {
 
 [[nodiscard]] std::string format_gm_real(f64 v);
 
@@ -82,4 +82,4 @@ private:
     std::string str_;
 };
 
-} // namespace gm
+} // namespace gm8

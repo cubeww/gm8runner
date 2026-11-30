@@ -8,7 +8,7 @@
 #include <cstring>
 #include <sstream>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1582,4 +1582,4 @@ std::unordered_set<std::string> ff_compat_vs_output_semantics() {
     return {"TEXCOORD0", "COLOR0", "NORMAL0", "POSITION0"};
 }
 
-} // namespace gm
+} // namespace gm8

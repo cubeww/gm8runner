@@ -14,7 +14,7 @@
 #include <cstdio>
 #include <cstring>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1857,4 +1857,4 @@ void print_game_inspect(const GameData& game, bool verbose) {
     }
 }
 
-} // namespace gm
+} // namespace gm8

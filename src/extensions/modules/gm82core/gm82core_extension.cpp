@@ -45,7 +45,7 @@
 #endif
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -951,4 +951,4 @@ std::unique_ptr<IExtension> create_gm82core_extension() {
     return std::make_unique<Gm82CoreExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

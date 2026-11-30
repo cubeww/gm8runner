@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <utility>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -389,4 +389,4 @@ usize ExtensionRegistry::total_export_count() const noexcept {
     return total;
 }
 
-} // namespace gm
+} // namespace gm8

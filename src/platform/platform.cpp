@@ -16,7 +16,7 @@
 #include <windows.h>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -197,4 +197,4 @@ const char* Platform::platform_name() noexcept {
 #endif
 }
 
-} // namespace gm
+} // namespace gm8

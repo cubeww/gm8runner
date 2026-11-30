@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -276,4 +276,4 @@ std::unique_ptr<IExtension> create_gm82joy_extension() {
     return std::make_unique<Gm82JoyExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

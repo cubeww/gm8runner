@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct MessageFontSpec {
     std::string name = "MS Sans Serif";
@@ -239,4 +239,4 @@ private:
     void trigger_first_visible_button() noexcept;
 };
 
-} // namespace gm
+} // namespace gm8

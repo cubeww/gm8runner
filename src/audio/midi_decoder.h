@@ -11,7 +11,7 @@
 struct tsf;
 struct tml_message;
 
-namespace gm {
+namespace gm8 {
 
 struct MidiSequence {
     std::vector<u8> raw_bytes;
@@ -74,4 +74,4 @@ private:
     std::array<FallbackVoice, 32> voices_{};
 };
 
-} // namespace gm
+} // namespace gm8

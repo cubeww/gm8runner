@@ -10,7 +10,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 inline constexpr u32 kUserVarIdBase = 100000u;
 
@@ -112,4 +112,4 @@ private:
     std::vector<ExpressionConstantEntry> expr_constants_;
 };
 
-} // namespace gm
+} // namespace gm8

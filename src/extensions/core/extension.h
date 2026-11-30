@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Builder passed to IExtension::on_register() so each extension declaratively
 // configures its DLL aliases, shared services, dispatch policy, and exported functions.
@@ -134,7 +134,7 @@ public:
     }
 };
 
-} // namespace gm
+} // namespace gm8
 
 // Convenience macros for mass-binding C/free functions or class methods by identifier name.
 #define GM_EXT_BIND(reg, fn) (reg).bind<&fn>(#fn)

@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 // Decompresses a standard zlib-wrapped stream (matching GM8 ReadStreamC, .g3z, .wasd).
 [[nodiscard]] Result<std::vector<u8>> zlib_decompress(std::span<const u8> compressed);
@@ -23,4 +23,4 @@ namespace gm {
 [[nodiscard]] Result<std::vector<u8>> raw_inflate(std::span<const u8> compressed);
 [[nodiscard]] Result<std::vector<u8>> raw_deflate(std::span<const u8> raw, int level = 6);
 
-} // namespace gm
+} // namespace gm8

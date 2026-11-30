@@ -1,4 +1,4 @@
-gmrunner_add_extension(
+gm8runner_add_extension(
     NAME gm82gltf
     FACTORY create_gm82gltf_extension
     SOURCES

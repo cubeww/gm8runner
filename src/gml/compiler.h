@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct CompileErrorInfo {
     std::string unit_name;
@@ -70,4 +70,4 @@ public:
 
 void print_compile_summary(const CompiledProgram& prog, bool verbose = false);
 
-} // namespace gm
+} // namespace gm8

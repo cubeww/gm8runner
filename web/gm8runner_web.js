@@ -60,7 +60,7 @@
 
     async function opfsGetGameDir(gameKey, create) {
         const root = await navigator.storage.getDirectory();
-        const savesRoot = await root.getDirectoryHandle("gmrunner_saves", { create });
+        const savesRoot = await root.getDirectoryHandle("gm8runner_saves", { create });
         return await savesRoot.getDirectoryHandle(gameKey, { create });
     }
 
@@ -137,7 +137,7 @@
                 if (badge) badge.textContent = "Storage: OPFS";
                 return true;
             } catch (err) {
-                console.warn("[gmrunner] OPFS unavailable, falling back to IDBFS:", err);
+                console.warn("[gm8runner] OPFS unavailable, falling back to IDBFS:", err);
             }
         }
 
@@ -156,7 +156,7 @@
             if (badge) badge.textContent = "Storage: IDBFS";
             return true;
         } catch (err) {
-            console.warn("[gmrunner] IDBFS mount failed, using ephemeral MEMFS:", err);
+            console.warn("[gm8runner] IDBFS mount failed, using ephemeral MEMFS:", err);
             ensureMemfsDir(persistPath);
             persistBackend = "none";
             if (badge) badge.textContent = "Storage: Session";
@@ -177,7 +177,7 @@
                     });
                 }
             } catch (err) {
-                console.warn("[gmrunner] Persist sync warning:", err);
+                console.warn("[gm8runner] Persist sync warning:", err);
             }
         } while (persistSyncPending);
         persistSyncInFlight = null;
@@ -441,7 +441,7 @@
 
     let gameRequest = 0;
     async function waitForGameIdle(request) {
-        while (request === gameRequest && !Module._gmrunner_web_request_stop()) {
+        while (request === gameRequest && !Module._gm8runner_web_request_stop()) {
             await new Promise(resolve => setTimeout(resolve, 10));
         }
     }
@@ -463,7 +463,7 @@
         }
         setLauncherVisible(false);
         const rc = await Module.ccall(
-            "gmrunner_web_launch",
+            "gm8runner_web_launch",
             "number",
             ["string", "string", "string"],
             [mode, pathArg || "", gameKey],
@@ -475,8 +475,8 @@
         } else {
             const canvas = document.getElementById("canvas");
             if (canvas) canvas.focus();
-            if (touchState === 1) Module._gmrunner_web_set_touch_overlay(1);
-            if (muted) Module._gmrunner_web_set_muted(1);
+            if (touchState === 1) Module._gm8runner_web_set_touch_overlay(1);
+            if (muted) Module._gm8runner_web_set_muted(1);
         }
     }
 
@@ -527,7 +527,7 @@
             const file = new File([blob], filename);
             await handleSingleFile(file);
         } catch (err) {
-            console.error("[gmrunner] Failed to fetch ?game URL:", err);
+            console.error("[gm8runner] Failed to fetch ?game URL:", err);
             setStatus("Failed to load URL: " + err.message);
         }
     }
@@ -549,8 +549,8 @@
         gmFlushPersistSync: flushPersistNow,
         gmUnlockAudio: unlockTrackedAudio,
         gmSetStatus: setStatus,
-        print: (text) => console.log("[gmrunner]", text),
-        printErr: (text) => console.warn("[gmrunner]", text),
+        print: (text) => console.log("[gm8runner]", text),
+        printErr: (text) => console.warn("[gm8runner]", text),
         onRuntimeInitialized: function () {
             runtimeReady = true;
             tryAutoloadFromQuery();
@@ -598,7 +598,7 @@
             const request = ++gameRequest;
             await waitForGameIdle(request);
             if (request !== gameRequest) return;
-            await Module.ccall("gmrunner_web_stop", null, [], [], { async: true });
+            await Module.ccall("gm8runner_web_stop", null, [], [], { async: true });
             if (request === gameRequest) setLauncherVisible(true);
         });
 
@@ -607,19 +607,19 @@
             const labels = ["Touch: Auto", "Touch: On", "Touch: Off"];
             ev.target.textContent = labels[touchState];
             if (runtimeReady && touchState !== 0) {
-                Module._gmrunner_web_set_touch_overlay(touchState === 1 ? 1 : 0);
+                Module._gm8runner_web_set_touch_overlay(touchState === 1 ? 1 : 0);
             }
         });
 
         document.getElementById("btn-touch-edit")?.addEventListener("click", () => {
-            if (!runtimeReady || !Module._gmrunner_web_set_touch_edit_mode) return;
-            const isEditing = Module._gmrunner_web_is_touch_editing && Module._gmrunner_web_is_touch_editing() !== 0;
+            if (!runtimeReady || !Module._gm8runner_web_set_touch_edit_mode) return;
+            const isEditing = Module._gm8runner_web_is_touch_editing && Module._gm8runner_web_is_touch_editing() !== 0;
             if (!isEditing && touchState === 2) {
                 touchState = 1;
                 const touchBtn = document.getElementById("btn-touch");
                 if (touchBtn) touchBtn.textContent = "Touch: On";
             }
-            Module._gmrunner_web_set_touch_edit_mode(isEditing ? 0 : 1);
+            Module._gm8runner_web_set_touch_edit_mode(isEditing ? 0 : 1);
             if (canvas) canvas.focus();
         });
 
@@ -627,7 +627,7 @@
             muted = !muted;
             ev.target.textContent = muted ? "Audio: Muted" : "Audio: On";
             if (runtimeReady) {
-                Module._gmrunner_web_set_muted(muted ? 1 : 0);
+                Module._gm8runner_web_set_muted(muted ? 1 : 0);
             }
         });
 
@@ -651,7 +651,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `gmrunner_saves_${activeGameKey}.zip`;
+            a.download = `gm8runner_saves_${activeGameKey}.zip`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 5000);
         });

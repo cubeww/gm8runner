@@ -9,7 +9,7 @@
 #include <cstring>
 #include <string>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -720,4 +720,4 @@ void decrypt_gm7_swap(i32 key, std::span<u8> buf, usize start_pos) noexcept {
     }
 }
 
-} // namespace gm
+} // namespace gm8

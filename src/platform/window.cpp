@@ -30,7 +30,7 @@
 #include <future>
 #endif
 
-namespace gm {
+namespace gm8 {
 
 #if defined(__EMSCRIPTEN__)
 // SDL normalizes pointer positions against the whole element. With object-fit: contain,
@@ -1633,4 +1633,4 @@ void PlatformWindow::clipboard_set_text(std::string_view text) {
     SDL_SetClipboardText(copy.c_str());
 }
 
-} // namespace gm
+} // namespace gm8

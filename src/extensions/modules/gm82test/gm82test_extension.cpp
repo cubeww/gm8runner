@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -61,4 +61,4 @@ std::unique_ptr<IExtension> create_gm82test_extension() {
     return std::make_unique<Gm82TestExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

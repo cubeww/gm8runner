@@ -42,7 +42,7 @@ using NativeSocket = int;
 constexpr NativeSocket kInvalidSocket = -1;
 #endif
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -1362,4 +1362,4 @@ std::unique_ptr<IExtension> create_gm82buf_extension() {
     return std::make_unique<Gm82BufExtension>();
 }
 
-} // namespace gm
+} // namespace gm8

@@ -1,4 +1,4 @@
-package dev.gmrunner;
+package dev.gm8runner;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -53,7 +53,7 @@ public class LauncherActivity extends Activity {
         root.setPadding(36, 28, 36, 28);
 
         TextView title = new TextView(this);
-        title.setText("gmrunner — GameMaker 8.0 / 8.1 / 8.2");
+        title.setText("gm8runner — GameMaker 8.0 / 8.1 / 8.2");
         title.setTextColor(Color.WHITE);
         title.setTextSize(20f);
         root.addView(title);
@@ -221,8 +221,8 @@ public class LauncherActivity extends Activity {
     }
 
     private void launchGame(File target) {
-        Intent intent = new Intent(this, GmRunnerActivity.class);
-        intent.putExtra(GmRunnerActivity.EXTRA_GAME_PATH, target.getAbsolutePath());
+        Intent intent = new Intent(this, Gm8RunnerActivity.class);
+        intent.putExtra(Gm8RunnerActivity.EXTRA_GAME_PATH, target.getAbsolutePath());
         startActivity(intent);
     }
 }

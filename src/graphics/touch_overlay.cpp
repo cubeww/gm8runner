@@ -18,7 +18,7 @@
 #include <locale>
 #include <sstream>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -2298,4 +2298,4 @@ void TouchOverlay::render(i32 drawable_w, i32 drawable_h) {
     glBindVertexArray(0);
 }
 
-} // namespace gm
+} // namespace gm8

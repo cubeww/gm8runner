@@ -27,4 +27,4 @@ if(WIN32)
     target_link_libraries(gm_platform PRIVATE winmm user32 gdi32 comctl32 comdlg32 dwmapi)
 endif()
 
-gmrunner_apply_warnings(gm_platform)
+gm8runner_apply_warnings(gm_platform)

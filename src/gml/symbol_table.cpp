@@ -5,7 +5,7 @@
 #include <cctype>
 #include <cstdlib>
 
-namespace gm {
+namespace gm8 {
 
 namespace {
 
@@ -372,4 +372,4 @@ std::string_view SymbolTable::user_var_name(u32 var_id) const noexcept {
     return (idx < user_var_names_.size()) ? std::string_view(user_var_names_[idx]) : std::string_view{};
 }
 
-} // namespace gm
+} // namespace gm8

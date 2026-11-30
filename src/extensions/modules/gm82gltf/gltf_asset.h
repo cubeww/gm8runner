@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace gm {
+namespace gm8 {
 
 struct GltfTextureInfo {
     usize index = 0;
@@ -275,4 +275,4 @@ struct GltfAsset {
     usize skin_id,
     std::vector<std::array<f32, 16>>& out_matrices);
 
-} // namespace gm
+} // namespace gm8
