@@ -326,7 +326,7 @@ void Runner::register_builtins_graphics() {
         const f32 vh = r.view_enabled_ ? static_cast<f32>(v.hview) : static_cast<f32>(r.room_height_);
         r.renderer().draw_background_tiled_ext(
             r.game(), arg_i32(a, 0, -1),
-            static_cast<f32>(arg_real(a, 1)), static_cast<f32>(arg_real(a, 2)),
+            arg_real(a, 1), arg_real(a, 2),
             1.0f, 1.0f, 0xFFFFFFu, 1.0f, vx, vy, vw, vh, true, true);
         return RValue(0.0);
     });
@@ -338,8 +338,8 @@ void Runner::register_builtins_graphics() {
         const f32 vh = r.view_enabled_ ? static_cast<f32>(v.hview) : static_cast<f32>(r.room_height_);
         r.renderer().draw_background_tiled_ext(
             r.game(), arg_i32(a, 0, -1),
-            static_cast<f32>(arg_real(a, 1)), static_cast<f32>(arg_real(a, 2)),
-            static_cast<f32>(arg_real(a, 3, 1.0)), static_cast<f32>(arg_real(a, 4, 1.0)),
+            arg_real(a, 1), arg_real(a, 2),
+            arg_real(a, 3, 1.0), arg_real(a, 4, 1.0),
             static_cast<u32>(arg_i32(a, 5, 0xFFFFFF)), static_cast<f32>(arg_real(a, 6, 1.0)),
             vx, vy, vw, vh, true, true);
         return RValue(0.0);
@@ -1023,47 +1023,26 @@ void Runner::register_builtins_graphics() {
     register_builtin("window_mouse_get_y", [](Runner& r, i32, i32, std::span<const RValue>) { return RValue(static_cast<f64>(r.window().input().mouse_y)); });
     register_builtin("window_mouse_set", [](Runner& r, i32, i32, std::span<const RValue> a) {
         r.window().set_mouse_position(arg_i32(a, 0), arg_i32(a, 1));
-        r.update_mouse_room_coords();
         return RValue(0.0);
     });
-    register_builtin("window_views_mouse_get_x", [](Runner& r, i32, i32, std::span<const RValue>) { return RValue(r.mouse_x_); });
-    register_builtin("window_views_mouse_get_y", [](Runner& r, i32, i32, std::span<const RValue>) { return RValue(r.mouse_y_); });
+    register_builtin("window_views_mouse_get_x", [](Runner& r, i32, i32, std::span<const RValue>) {
+        return RValue(r.view_mouse_position().first);
+    });
+    register_builtin("window_views_mouse_get_y", [](Runner& r, i32, i32, std::span<const RValue>) {
+        return RValue(r.view_mouse_position().second);
+    });
     register_builtin("window_views_mouse_set", [](Runner& r, i32, i32, std::span<const RValue> a) {
-        i32 vx = 0, vy = 0, vw = 1, vh = 1, cw = 1, ch = 1;
-        r.compute_canvas_viewport(vx, vy, vw, vh, cw, ch);
-        const f64 dpi_x = static_cast<f64>(r.window().drawable_width()) / static_cast<f64>(std::max(1, r.window().width()));
-        const f64 dpi_y = static_cast<f64>(r.window().drawable_height()) / static_cast<f64>(std::max(1, r.window().height()));
-        const f64 rx = arg_real(a, 0), ry = arg_real(a, 1);
-        f64 cx = rx, cy = ry;
-        if (r.view_enabled_) {
-            for (const auto& v : r.views_) {
-                if (!v.visible) continue;
-                cx = v.xport + (rx - v.xview) * static_cast<f64>(v.wport) / std::max(1.0, v.wview);
-                cy = v.yport + (ry - v.yview) * static_cast<f64>(v.hport) / std::max(1.0, v.hview);
-                break;
-            }
-        }
-        const i32 wx = static_cast<i32>((static_cast<f64>(vx) + cx * static_cast<f64>(vw) / static_cast<f64>(cw)) / dpi_x + 0.5);
-        const i32 wy = static_cast<i32>((static_cast<f64>(vy) + cy * static_cast<f64>(vh) / static_cast<f64>(ch)) / dpi_y + 0.5);
-        r.window().set_mouse_position(wx, wy);
-        r.update_mouse_room_coords();
+        r.set_view_mouse_position(arg_i32(a, 0), arg_i32(a, 1));
         return RValue(0.0);
     });
-    register_builtin("window_view_mouse_get_x", [](Runner& r, i32, i32, std::span<const RValue>) { return RValue(r.mouse_x_); });
-    register_builtin("window_view_mouse_get_y", [](Runner& r, i32, i32, std::span<const RValue>) { return RValue(r.mouse_y_); });
+    register_builtin("window_view_mouse_get_x", [](Runner& r, i32, i32, std::span<const RValue> a) {
+        return RValue(r.view_mouse_position(arg_i32(a, 0)).first);
+    });
+    register_builtin("window_view_mouse_get_y", [](Runner& r, i32, i32, std::span<const RValue> a) {
+        return RValue(r.view_mouse_position(arg_i32(a, 0)).second);
+    });
     register_builtin("window_view_mouse_set", [](Runner& r, i32, i32, std::span<const RValue> a) {
-        const i32 vi = std::clamp(arg_i32(a, 0, 0), 0, 7);
-        const auto& v = r.views_[static_cast<usize>(vi)];
-        i32 vx = 0, vy = 0, vw = 1, vh = 1, cw = 1, ch = 1;
-        r.compute_canvas_viewport(vx, vy, vw, vh, cw, ch);
-        const f64 dpi_x = static_cast<f64>(r.window().drawable_width()) / static_cast<f64>(std::max(1, r.window().width()));
-        const f64 dpi_y = static_cast<f64>(r.window().drawable_height()) / static_cast<f64>(std::max(1, r.window().height()));
-        const f64 cx = r.view_enabled_ ? (v.xport + (arg_real(a, 1) - v.xview) * static_cast<f64>(v.wport) / std::max(1.0, v.wview)) : arg_real(a, 1);
-        const f64 cy = r.view_enabled_ ? (v.yport + (arg_real(a, 2) - v.yview) * static_cast<f64>(v.hport) / std::max(1.0, v.hview)) : arg_real(a, 2);
-        const i32 wx = static_cast<i32>((static_cast<f64>(vx) + cx * static_cast<f64>(vw) / static_cast<f64>(cw)) / dpi_x + 0.5);
-        const i32 wy = static_cast<i32>((static_cast<f64>(vy) + cy * static_cast<f64>(vh) / static_cast<f64>(ch)) / dpi_y + 0.5);
-        r.window().set_mouse_position(wx, wy);
-        r.update_mouse_room_coords();
+        r.set_view_mouse_position(arg_i32(a, 1), arg_i32(a, 2), arg_i32(a, 0));
         return RValue(0.0);
     });
     register_builtin("window_set_visible", [](Runner& r, i32, i32, std::span<const RValue> a) {

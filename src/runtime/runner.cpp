@@ -21,6 +21,13 @@ i32 scaled_extent(i32 extent, f64 scale) noexcept {
     return static_cast<i32>(std::clamp<i64>(delphi_round(extent * scale), 1, std::numeric_limits<i32>::max()));
 }
 
+std::pair<f64, f64> rotate_view_offset(f64 x, f64 y, f64 angle) noexcept {
+    if (angle == 0.0) return {x, y};
+    const f64 rad = deg_to_rad(angle);
+    const f64 c = std::cos(rad), s = std::sin(rad);
+    return {x * c - y * s, x * s + y * c};
+}
+
 const SpriteData* instance_sprite(const Instance& inst, const GameData& game) noexcept {
     if (inst.sprite_index < 0 || static_cast<usize>(inst.sprite_index) >= game.sprites.size()) return nullptr;
     const auto& sprite = game.sprites[static_cast<usize>(inst.sprite_index)];
@@ -421,6 +428,7 @@ void Runner::start_room(i32 room_id, bool is_game_start) {
             state.backgrounds = backgrounds_;
             state.views = views_;
             state.view_enabled = view_enabled_;
+            state.view_clear_screen = view_clear_screen_;
             state.background_color = bg_color_;
             state.background_showcolor = bg_showcolor_;
             state.width = room_width_;
@@ -472,6 +480,7 @@ void Runner::start_room(i32 room_id, bool is_game_start) {
         backgrounds_ = state.backgrounds;
         views_ = state.views;
         view_enabled_ = state.view_enabled;
+        view_clear_screen_ = state.view_clear_screen;
         tiles_ = std::move(state.tiles);
 
         for (auto& saved_inst : state.instances) {
@@ -489,24 +498,10 @@ void Runner::start_room(i32 room_id, bool is_game_start) {
         bg_color_ = rm.color & 0x00FFFFFFu;
         bg_showcolor_ = rm.show_color;
         view_enabled_ = rm.enable_views;
+        view_clear_screen_ = rm.view_clear_screen;
 
-        for (usize i = 0; i < 8; ++i) {
-            ActiveBackground ab{};
-            if (i < rm.backgrounds.size()) {
-                const auto& rb = rm.backgrounds[i];
-                ab.visible = rb.visible;
-                ab.foreground = rb.foreground;
-                ab.index = rb.background_index;
-                ab.x = static_cast<f64>(rb.x);
-                ab.y = static_cast<f64>(rb.y);
-                ab.htiled = rb.htiled;
-                ab.vtiled = rb.vtiled;
-                ab.hspeed = static_cast<f64>(rb.hspeed);
-                ab.vspeed = static_cast<f64>(rb.vspeed);
-                ab.stretch = rb.stretch;
-            }
-            backgrounds_[i] = ab;
-        }
+        backgrounds_.fill(RoomBackground{});
+        std::copy_n(rm.backgrounds.begin(), std::min(rm.backgrounds.size(), backgrounds_.size()), backgrounds_.begin());
 
         for (usize i = 0; i < 8; ++i) {
             ActiveView av{};
@@ -646,7 +641,6 @@ void Runner::start_room(i32 room_id, bool is_game_start) {
         transition_kind_ = 0;
     } else {
         cancel_room_transition();
-        update_view_following();
     }
 }
 
@@ -1117,13 +1111,7 @@ void Runner::tick_frame() {
     else if (inp.mouse_pressed[2]) mouse_lastbutton_ = 2;
     else if (inp.mouse_pressed[3]) mouse_lastbutton_ = 3;
 
-    update_mouse_room_coords();
-
-    // Stage 2: Snapshot xprevious/yprevious & advance backgrounds + paths
-    for (auto& bg : backgrounds_) {
-        bg.x += bg.hspeed;
-        bg.y += bg.vspeed;
-    }
+    // Stage 2: Snapshot instance and path positions.
     for (auto& up : instances_) {
         if (up->destroyed || up->deactivated) continue;
         up->xprevious = up->x;
@@ -1203,6 +1191,11 @@ void Runner::tick_frame() {
 
     // Stage 15: Post-draw cleanup + advance animations & Animation End (ev 7, sub 7)
     remove_marked_instances();
+    // GM advances all eight layers here, even with automatic drawing disabled (sub_60ACE4).
+    for (auto& bg : backgrounds_) {
+        bg.x += bg.hspeed;
+        bg.y += bg.vspeed;
+    }
     if (pending_action_ == PendingRoomAction::None) {
         step_animations();
         ++cursor_subimg_; // gm82.exe.c:sub_60756C (++*off_688A0C)
@@ -1402,8 +1395,9 @@ void Runner::step_keyboard_events() {
 void Runner::step_mouse_events() {
     const InputState& input = window_.input();
     const f64 previous_x = event_mouse_x_, previous_y = event_mouse_y_;
-    event_mouse_x_ = mouse_x_;
-    event_mouse_y_ = mouse_y_;
+    const auto [mx, my] = view_mouse_position();
+    event_mouse_x_ = mx;
+    event_mouse_y_ = my;
 
     auto dispatch = [&](i32 sub, bool global = false) {
         for_event_instances(6, sub, [&](Instance& inst) {
@@ -1692,9 +1686,11 @@ void Runner::window_default() {
 }
 
 void Runner::compute_canvas_viewport(i32& out_vx, i32& out_vy, i32& out_vw, i32& out_vh, i32& out_cw, i32& out_ch) const noexcept {
-    room_canvas_size(out_cw, out_ch);
-    const i32 cw = window_region_w_ > 0 ? window_region_w_ : out_cw;
-    const i32 ch = window_region_h_ > 0 ? window_region_h_ : out_ch;
+    out_cw = window_region_w_;
+    out_ch = window_region_h_;
+    if (out_cw <= 0 || out_ch <= 0) room_canvas_size(out_cw, out_ch);
+    const i32 cw = out_cw;
+    const i32 ch = out_ch;
     const i32 dw = std::max(1, window_.drawable_width());
     const i32 dh = std::max(1, window_.drawable_height());
 
@@ -1713,48 +1709,57 @@ void Runner::compute_canvas_viewport(i32& out_vx, i32& out_vy, i32& out_vw, i32&
     out_vh = vh;
 }
 
-void Runner::update_mouse_room_coords() {
-    i32 vx = 0, vy = 0, vw = 1, vh = 1, cw = 1, ch = 1;
+Runner::MouseRegion Runner::mouse_region() const {
+    i32 vx, vy, vw, vh, cw, ch;
     compute_canvas_viewport(vx, vy, vw, vh, cw, ch);
+    const f64 unit_x = static_cast<f64>(std::max(1, window_.width())) / std::max(1, window_.drawable_width());
+    const f64 unit_y = static_cast<f64>(std::max(1, window_.height())) / std::max(1, window_.drawable_height());
+    return {vx * unit_x, vy * unit_y, vw * unit_x / cw, vh * unit_y / ch};
+}
 
-    const f64 dpi_x = static_cast<f64>(window_.drawable_width()) / static_cast<f64>(std::max(1, window_.width()));
-    const f64 dpi_y = static_cast<f64>(window_.drawable_height()) / static_cast<f64>(std::max(1, window_.height()));
-    const f64 mx_px = static_cast<f64>(window_.input().mouse_x) * dpi_x;
-    const f64 my_px = static_cast<f64>(window_.input().mouse_y) * dpi_y;
-
-    const f64 canvas_x = (mx_px - static_cast<f64>(vx)) * static_cast<f64>(cw) / static_cast<f64>(vw);
-    const f64 canvas_y = (my_px - static_cast<f64>(vy)) * static_cast<f64>(ch) / static_cast<f64>(vh);
-
-    if (!view_enabled_) {
-        mouse_x_ = canvas_x;
-        mouse_y_ = canvas_y;
-        return;
-    }
-
-    // Find active view containing cursor (fallback to first visible view).
-    i32 chosen = -1;
-    i32 first_vis = -1;
-    for (i32 i = 0; i < 8; ++i) {
-        const auto& v = views_[static_cast<usize>(i)];
-        if (!v.visible) continue;
-        if (first_vis < 0) first_vis = i;
-        if (canvas_x >= v.xport && canvas_x < v.xport + v.wport &&
-            canvas_y >= v.yport && canvas_y < v.yport + v.hport) {
-            chosen = i;
+std::pair<i32, i32> Runner::view_mouse_position(std::optional<i32> view) const {
+    const auto region = mouse_region();
+    const i32 cx = static_cast<i32>(delphi_round((window_.input().mouse_x - region.x) / region.xscale));
+    const i32 cy = static_cast<i32>(delphi_round((window_.input().mouse_y - region.y) / region.yscale));
+    std::pair<i32, i32> point{cx, cy};
+    for (i32 i = static_cast<i32>(mouse_views_.size()) - 1; i >= 0; --i) {
+        const auto& v = mouse_views_[static_cast<usize>(i)];
+        if (!v.visible || (view && *view != i)) continue;
+        point = {cx, cy};
+        if (v.wport != 0 && v.hport != 0) {
+            const f64 dx = (static_cast<f64>(cx) - v.xport) * v.wview / v.wport - v.wview * 0.5;
+            const f64 dy = (static_cast<f64>(cy) - v.yport) * v.hview / v.hport - v.hview * 0.5;
+            const auto [rx, ry] = rotate_view_offset(dx, dy, v.angle);
+            point = {static_cast<i32>(delphi_round(v.xview + v.wview * 0.5 + rx)),
+                     static_cast<i32>(delphi_round(v.yview + v.hview * 0.5 + ry))};
         }
+        // GM hit-tests the rounded room point. Outside every view it uses the lowest visible slot.
+        if (view || (point.first >= v.xview && point.first < v.xview + v.wview &&
+                     point.second >= v.yview && point.second < v.yview + v.hview)) break;
     }
-    if (chosen < 0) chosen = first_vis;
-    if (chosen < 0) {
-        mouse_x_ = canvas_x;
-        mouse_y_ = canvas_y;
-        return;
-    }
+    return point;
+}
 
-    const auto& v = views_[static_cast<usize>(chosen)];
-    const f64 pw = std::max(1.0, static_cast<f64>(v.wport));
-    const f64 ph = std::max(1.0, static_cast<f64>(v.hport));
-    mouse_x_ = v.xview + (canvas_x - static_cast<f64>(v.xport)) * v.wview / pw;
-    mouse_y_ = v.yview + (canvas_y - static_cast<f64>(v.yport)) * v.hview / ph;
+void Runner::set_view_mouse_position(i32 x, i32 y, std::optional<i32> view) {
+    auto it = std::ranges::find(mouse_views_, true, &ActiveView::visible);
+    if (view) {
+        if (*view < 0 || static_cast<usize>(*view) >= mouse_views_.size()) return;
+        it = mouse_views_.begin() + *view;
+        if (!it->visible) return;
+    }
+    f64 cx = x, cy = y;
+    if (it != mouse_views_.end()) {
+        if (it->wview == 0 || it->hview == 0) return;
+        // The native setter rotates the scaled offsets around the port centre.
+        const f64 dx = (x - it->xview - it->wview * 0.5) * it->wport / it->wview;
+        const f64 dy = (y - it->yview - it->hview * 0.5) * it->hport / it->hview;
+        const auto [rx, ry] = rotate_view_offset(dx, dy, -it->angle);
+        cx = delphi_round_f64(it->xport + it->wport * 0.5 + rx);
+        cy = delphi_round_f64(it->yport + it->hport * 0.5 + ry);
+    }
+    const auto region = mouse_region();
+    window_.set_mouse_position(static_cast<i32>(delphi_round(region.x + cx * region.xscale)),
+                               static_cast<i32>(delphi_round(region.y + cy * region.yscale)));
 }
 
 void Runner::update_view_following() {
@@ -1789,6 +1794,7 @@ void Runner::update_view_following() {
 
 void Runner::render_current_frame() {
     update_view_following();
+    mouse_views_ = view_enabled_ ? views_ : std::array<ActiveView, 8>{};
 
     const i32 dw = std::max(1, window_.drawable_width());
     const i32 dh = std::max(1, window_.drawable_height());
@@ -1802,6 +1808,28 @@ void Runner::render_current_frame() {
     const i32 bh = requested_backbuffer_h_ > 0 ? requested_backbuffer_h_ : ch;
     renderer_.set_screen_region(dw, dh, bw, bh, ViewportRect{vx, vy, vw, vh});
 
+    auto render_views = [&](i32 ox, i32 oy, f64 sx, f64 sy) {
+        if (view_clear_screen_ || version_mode() == VersionMode::GM80) {
+            gfx_.set_scissor(false);
+            renderer_.clear_color(window_color_, 1.0f);
+        }
+        for (i32 vi = 0; vi < 8; ++vi) {
+            const auto& v = views_[static_cast<usize>(vi)];
+            if (!v.visible) continue;
+            view_current_ = vi;
+            const i32 px = ox + static_cast<i32>(std::floor(static_cast<f64>(v.xport) * sx + 0.5));
+            const i32 py = oy + static_cast<i32>(std::floor(static_cast<f64>(v.yport) * sy + 0.5));
+            const i32 pw = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.wport) * sx + 0.5)));
+            const i32 ph = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.hport) * sy + 0.5)));
+            render_view(vi,
+                        static_cast<f32>(v.xview), static_cast<f32>(v.yview),
+                        static_cast<f32>(v.wview), static_cast<f32>(v.hview),
+                        static_cast<f32>(v.angle),
+                        px, py, pw, ph);
+        }
+        view_current_ = 0;
+    };
+
     const i32 user_surf = renderer_.current_surface_target();
     if (user_surf >= 0) {
         // Drawing into an active user surface target (e.g. gm82dx9 application_surface or screen_redraw thumbnails).
@@ -1813,23 +1841,7 @@ void Runner::render_current_frame() {
                         0.0f, 0.0f, static_cast<f32>(room_width_), static_cast<f32>(room_height_), 0.0f,
                         0, 0, sw, sh);
         } else {
-            const f64 sx = static_cast<f64>(sw) / static_cast<f64>(cw);
-            const f64 sy = static_cast<f64>(sh) / static_cast<f64>(ch);
-            for (i32 vi = 0; vi < 8; ++vi) {
-                const auto& v = views_[static_cast<usize>(vi)];
-                if (!v.visible) continue;
-                view_current_ = vi;
-                const i32 px = static_cast<i32>(std::floor(static_cast<f64>(v.xport) * sx + 0.5));
-                const i32 py = static_cast<i32>(std::floor(static_cast<f64>(v.yport) * sy + 0.5));
-                const i32 pw = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.wport) * sx + 0.5)));
-                const i32 ph = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.hport) * sy + 0.5)));
-                render_view(vi,
-                            static_cast<f32>(v.xview), static_cast<f32>(v.yview),
-                            static_cast<f32>(v.wview), static_cast<f32>(v.hview),
-                            static_cast<f32>(v.angle),
-                            px, py, pw, ph);
-            }
-            view_current_ = 0;
+            render_views(0, 0, 1.0, 1.0);
         }
         gfx_.set_scissor(false);
         renderer_.set_projection_ortho(0.0f, 0.0f, static_cast<f32>(sw), static_cast<f32>(sh),
@@ -1846,7 +1858,7 @@ void Runner::render_current_frame() {
         // Fallback when screen FBO is unavailable: clear entire backbuffer with border color.
         gfx_.set_scissor(false);
         gfx_.set_viewport(ViewportRect{0, 0, dw, dh});
-        renderer_.clear_color(window_color_, 1.0f);
+        if (!view_enabled_) renderer_.clear_color(window_color_, 1.0f);
     }
 
     if (!view_enabled_) {
@@ -1865,21 +1877,7 @@ void Runner::render_current_frame() {
         const f64 sy = to_screen_fbo ? 1.0 : (static_cast<f64>(vh) / static_cast<f64>(ch));
         const i32 ox = to_screen_fbo ? 0 : vx;
         const i32 oy = to_screen_fbo ? 0 : vy;
-        for (i32 vi = 0; vi < 8; ++vi) {
-            const auto& v = views_[static_cast<usize>(vi)];
-            if (!v.visible) continue;
-            view_current_ = vi;
-            const i32 px = ox + static_cast<i32>(std::floor(static_cast<f64>(v.xport) * sx + 0.5));
-            const i32 py = oy + static_cast<i32>(std::floor(static_cast<f64>(v.yport) * sy + 0.5));
-            const i32 pw = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.wport) * sx + 0.5)));
-            const i32 ph = std::max(1, static_cast<i32>(std::floor(static_cast<f64>(v.hport) * sy + 0.5)));
-            render_view(vi,
-                        static_cast<f32>(v.xview), static_cast<f32>(v.yview),
-                        static_cast<f32>(v.wview), static_cast<f32>(v.hview),
-                        static_cast<f32>(v.angle),
-                        px, py, pw, ph);
-        }
-        view_current_ = 0;
+        render_views(ox, oy, sx, sy);
         const i32 rw = window_region_w_ > 0 ? window_region_w_ : cw;
         const i32 rh = window_region_h_ > 0 ? window_region_h_ : ch;
         const ViewportRect region = to_screen_fbo ? ViewportRect{0, 0, rw, rh} : ViewportRect{vx, vy, vw, vh};
@@ -1910,29 +1908,20 @@ void Runner::render_view(i32 /*view_idx*/, f32 vx, f32 vy, f32 vw, f32 vh, f32 a
     }
 
     // 1. Non-foreground backgrounds (0..7)
-    if (renderer_.d3d_active()) renderer_.d3d_set_depth(12000.0f);
-    for (const auto& bg : backgrounds_) {
-        if (!bg.visible || bg.foreground || bg.index < 0) continue;
-        if (bg.stretch) {
-            renderer_.draw_background_stretched_ext(
-                game_, bg.index, 0.0f, 0.0f,
-                static_cast<f32>(room_width_), static_cast<f32>(room_height_),
-                bg.blend, static_cast<f32>(bg.alpha));
-        } else if (bg.htiled || bg.vtiled) {
+    // A rotated view can see beyond each side of its unrotated room rectangle.
+    const f32 pad_x = angle != 0.0f ? std::floor(vh * 0.5f) : 0.0f;
+    const f32 pad_y = angle != 0.0f ? std::floor(vw * 0.5f) : 0.0f;
+    auto draw_backgrounds = [&](bool foreground) {
+        if (renderer_.d3d_active()) renderer_.d3d_set_depth(foreground ? -12000.0f : 12000.0f);
+        for (const auto& bg : backgrounds_) {
+            if (!bg.visible || bg.foreground != foreground || bg.index < 0) continue;
             renderer_.draw_background_tiled_ext(
-                game_, bg.index,
-                static_cast<f32>(bg.x), static_cast<f32>(bg.y),
-                static_cast<f32>(bg.xscale), static_cast<f32>(bg.yscale),
+                game_, bg.index, bg.x, bg.y, bg.xscale, bg.yscale,
                 bg.blend, static_cast<f32>(bg.alpha),
-                vx, vy, vw, vh, bg.htiled, bg.vtiled);
-        } else {
-            renderer_.draw_background_ext(
-                game_, bg.index,
-                static_cast<f32>(bg.x), static_cast<f32>(bg.y),
-                static_cast<f32>(bg.xscale), static_cast<f32>(bg.yscale),
-                0.0f, bg.blend, static_cast<f32>(bg.alpha));
+                vx - pad_x, vy - pad_y, vw + 2 * pad_x, vh + 2 * pad_y, bg.htiled, bg.vtiled);
         }
-    }
+    };
+    draw_backgrounds(false);
 
     // 2. 3-way depth-descending render list: instances, tiles, auto-draw particle systems.
     // Higher depth draws FIRST (behind); lower depth draws LATER (in front).
@@ -1992,36 +1981,15 @@ void Runner::render_view(i32 /*view_idx*/, f32 vx, f32 vy, f32 vw, f32 vh, f32 a
     items.swap(render_items_scratch_);
 
     // 3. Foreground backgrounds (0..7)
-    if (renderer_.d3d_active()) renderer_.d3d_set_depth(-12000.0f);
-    for (const auto& bg : backgrounds_) {
-        if (!bg.visible || !bg.foreground || bg.index < 0) continue;
-        if (bg.stretch) {
-            renderer_.draw_background_stretched_ext(
-                game_, bg.index, 0.0f, 0.0f,
-                static_cast<f32>(room_width_), static_cast<f32>(room_height_),
-                bg.blend, static_cast<f32>(bg.alpha));
-        } else if (bg.htiled || bg.vtiled) {
-            renderer_.draw_background_tiled_ext(
-                game_, bg.index,
-                static_cast<f32>(bg.x), static_cast<f32>(bg.y),
-                static_cast<f32>(bg.xscale), static_cast<f32>(bg.yscale),
-                bg.blend, static_cast<f32>(bg.alpha),
-                vx, vy, vw, vh, bg.htiled, bg.vtiled);
-        } else {
-            renderer_.draw_background_ext(
-                game_, bg.index,
-                static_cast<f32>(bg.x), static_cast<f32>(bg.y),
-                static_cast<f32>(bg.xscale), static_cast<f32>(bg.yscale),
-                0.0f, bg.blend, static_cast<f32>(bg.alpha));
-        }
-    }
+    draw_backgrounds(true);
 
     // 4. Custom cursor_sprite (if set)
     if (cursor_sprite_ >= 0) {
         if (renderer_.d3d_active()) renderer_.d3d_set_depth(-13000.0f);
+        const auto [mx, my] = view_mouse_position();
         renderer_.draw_sprite_ext(
             game_, cursor_sprite_, cursor_subimg_,
-            static_cast<f32>(mouse_x_), static_cast<f32>(mouse_y_),
+            static_cast<f32>(mx), static_cast<f32>(my),
             1.0f, 1.0f, 0.0f, 0xFFFFFFu, 1.0f);
     }
 
@@ -2658,8 +2626,8 @@ Result<RValue> Runner::get_builtin_global(u32 var_id, i32 idx, bool has_idx) {
         case 69u: return RValue(views_[static_cast<usize>(i8)].hspeed);
         case 70u: return RValue(views_[static_cast<usize>(i8)].vspeed);
         case 71u: return RValue(views_[static_cast<usize>(i8)].follow_object);
-        case 72u: return RValue(mouse_x_);
-        case 73u: return RValue(mouse_y_);
+        case 72u: return RValue(view_mouse_position().first);
+        case 73u: return RValue(view_mouse_position().second);
         case 74u: return RValue(mouse_button_);
         case 75u: return RValue(mouse_lastbutton_);
         case 76u: return RValue(static_cast<i32>(window_.input().current_key));
@@ -3305,7 +3273,6 @@ bool Runner::sleep_ms(f64 ms) {
     const u64 end_us = Clock::now_us() + dur_us;
     while (true) {
         const WindowEvents ev = window_.poll_events_accumulate();
-        update_mouse_room_coords();
         if (host_stop_requested_ || ev.quit_requested) {
             running_ = false;
             pending_action_ = PendingRoomAction::EndGame;
@@ -3334,7 +3301,6 @@ bool Runner::wait_for_key() {
             Clock::sleep_until_us(Clock::now_us() + 16000u);
             continue;
         }
-        update_mouse_room_coords();
         for (usize k = 1; k < 256; ++k) {
             if (window_.input().key_pressed[k]) return true;
         }
@@ -3358,7 +3324,6 @@ bool Runner::wait_for_mouse() {
             Clock::sleep_until_us(Clock::now_us() + 16000u);
             continue;
         }
-        update_mouse_room_coords();
         if (window_.input().mouse_pressed[1] ||
             window_.input().mouse_pressed[2] ||
             window_.input().mouse_pressed[3]) {

@@ -225,7 +225,7 @@ public:
         f32 x, f32 y, f32 w, f32 h, u32 color_bgr, f32 alpha);
     void draw_background_tiled_ext(
         const GameData& game, i32 bg_id,
-        f32 x, f32 y, f32 xscale, f32 yscale, u32 color_bgr, f32 alpha,
+        f64 x, f64 y, f64 xscale, f64 yscale, u32 color_bgr, f32 alpha,
         f32 view_x, f32 view_y, f32 view_w, f32 view_h, bool htiled, bool vtiled);
     void draw_background_general(
         const GameData& game, i32 bg_id,

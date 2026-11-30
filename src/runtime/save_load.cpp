@@ -15,7 +15,7 @@ namespace {
 
 inline constexpr u32 kSaveMagic = 0x56415347u; // "GSAV"
 inline constexpr i32 kGmSaveVersion = 540;     // Original GM 8.0 / 8.1 / 8.2 save version
-inline constexpr u32 kSaveFormatRev = 2u;      // Runner serialization revision (rev 2 adds cursor_subimg)
+inline constexpr u32 kSaveFormatRev = 3u;      // Rev 2 added cursor_subimg, rev 3 adds the room view clear flag.
 inline constexpr i32 kGlobalsMarker = 700;     // Original GM8 globals stream marker
 inline constexpr i32 kRoomMarker = 540;        // Original GM8 CRoom stream marker
 
@@ -352,7 +352,7 @@ Result<Instance> read_instance(BinaryReader& r, SymbolTable& symbols) {
     return inst;
 }
 
-void write_background(SaveWriter& w, const ActiveBackground& bg) {
+void write_background(SaveWriter& w, const RoomBackground& bg) {
     w.write_bool(bg.visible);
     w.write_bool(bg.foreground);
     w.write_i32(bg.index);
@@ -366,11 +366,12 @@ void write_background(SaveWriter& w, const ActiveBackground& bg) {
     w.write_f64(bg.vspeed);
     w.write_u32(bg.blend);
     w.write_f64(bg.alpha);
-    w.write_bool(bg.stretch);
+    w.write_bool(false); // Legacy stretch flag. The scale is already stored above.
 }
 
-Result<ActiveBackground> read_background(BinaryReader& r) {
-    ActiveBackground bg{};
+Result<RoomBackground> read_background(BinaryReader& r, i32 width, i32 height, const std::vector<BackgroundData>& assets) {
+    RoomBackground bg{};
+    bool legacy_stretch = false;
     auto rd_bool = [&](bool& out) -> bool { auto v = r.read_u8(); if (!v) return false; out = v.value() != 0u; return true; };
     auto rd_i32  = [&](i32& out)  -> bool { auto v = r.read_i32(); if (!v) return false; out = v.value(); return true; };
     auto rd_u32  = [&](u32& out)  -> bool { auto v = r.read_u32(); if (!v) return false; out = v.value(); return true; };
@@ -379,9 +380,10 @@ Result<ActiveBackground> read_background(BinaryReader& r) {
     if (!rd_bool(bg.visible) || !rd_bool(bg.foreground) || !rd_i32(bg.index) ||
         !rd_f64(bg.x) || !rd_f64(bg.y) || !rd_bool(bg.htiled) || !rd_bool(bg.vtiled) ||
         !rd_f64(bg.xscale) || !rd_f64(bg.yscale) || !rd_f64(bg.hspeed) || !rd_f64(bg.vspeed) ||
-        !rd_u32(bg.blend) || !rd_f64(bg.alpha) || !rd_bool(bg.stretch)) {
+        !rd_u32(bg.blend) || !rd_f64(bg.alpha) || !rd_bool(legacy_stretch)) {
         return Error{"Truncated background state"};
     }
+    if (legacy_stretch) bg.stretch_to_room(width, height, assets);
     return bg;
 }
 
@@ -461,8 +463,9 @@ struct LoadedRoomData {
     bool persistent = false;
     u32 bg_color = 0xC0C0C0u;
     bool bg_showcolor = true;
-    std::array<ActiveBackground, 8> backgrounds{};
+    std::array<RoomBackground, 8> backgrounds{};
     bool view_enabled = false;
+    bool view_clear_screen = true;
     std::array<ActiveView, 8> views{};
     std::vector<Instance> active_instances;
     std::vector<Instance> inactive_instances;
@@ -478,8 +481,9 @@ void write_room_data(
     bool persistent,
     u32 bg_color,
     bool bg_showcolor,
-    const std::array<ActiveBackground, 8>& backgrounds,
+    const std::array<RoomBackground, 8>& backgrounds,
     bool view_enabled,
+    bool view_clear_screen,
     const std::array<ActiveView, 8>& views,
     std::span<const Instance* const> active_instances,
     std::span<const Instance* const> inactive_instances,
@@ -498,6 +502,7 @@ void write_room_data(
     for (const auto& bg : backgrounds) write_background(w, bg);
 
     w.write_bool(view_enabled);
+    w.write_bool(view_clear_screen);
     w.write_u32(8u);
     for (const auto& av : views) write_view(w, av);
 
@@ -517,7 +522,8 @@ void write_room_data(
     }
 }
 
-Result<LoadedRoomData> read_room_data(BinaryReader& r, SymbolTable& symbols) {
+Result<LoadedRoomData> read_room_data(BinaryReader& r, SymbolTable& symbols, const std::vector<BackgroundData>& assets,
+                                      u32 file_rev, bool default_view_clear) {
     auto marker_res = r.read_i32();
     if (!marker_res || marker_res.value() != kRoomMarker) {
         return Error{"Invalid room stream marker"};
@@ -547,12 +553,18 @@ Result<LoadedRoomData> read_room_data(BinaryReader& r, SymbolTable& symbols) {
         return Error{"Invalid room background count"};
     }
     for (usize i = 0; i < 8; ++i) {
-        auto bg_res = read_background(r);
+        auto bg_res = read_background(r, rm.width, rm.height, assets);
         if (!bg_res) return bg_res.error();
         rm.backgrounds[i] = bg_res.value();
     }
 
     auto ve_res = r.read_u8();
+    rm.view_clear_screen = default_view_clear;
+    if (file_rev >= 3u) {
+        auto clear = r.read_u8();
+        if (!clear) return clear.error();
+        rm.view_clear_screen = clear.value() != 0;
+    }
     auto view_count_res = r.read_u32();
     if (!ve_res || !view_count_res || view_count_res.value() != 8u) {
         return Error{"Invalid room view header"};
@@ -664,7 +676,7 @@ bool Runner::save_game(std::string_view path) {
 
             write_room_data(w,
                             room_caption_, room_width_, room_height_, room_speed_, room_persistent_,
-                            bg_color_, bg_showcolor_, backgrounds_, view_enabled_, views_,
+                            bg_color_, bg_showcolor_, backgrounds_, view_enabled_, view_clear_screen_, views_,
                             active_ptrs, inactive_ptrs, tiles_, program_.symbols);
         } else if (const auto it = saved_rooms_.find(rid); it != saved_rooms_.end()) {
             w.write_bool(true);
@@ -678,7 +690,7 @@ bool Runner::save_game(std::string_view path) {
             write_room_data(w,
                             st.caption, st.width, st.height, st.speed, st.persistent,
                             st.background_color, st.background_showcolor, st.backgrounds,
-                            st.view_enabled, st.views,
+                            st.view_enabled, st.view_clear_screen, st.views,
                             active_ptrs, inactive_ptrs, st.tiles, program_.symbols);
         } else {
             w.write_bool(false);
@@ -724,7 +736,7 @@ bool Runner::load_game(std::string_view path) {
     if (!magic_res || !ver_res || !rev_res ||
         magic_res.value() != kSaveMagic ||
         ver_res.value() != kGmSaveVersion ||
-        (rev_res.value() != 1u && rev_res.value() != kSaveFormatRev)) {
+        rev_res.value() < 1u || rev_res.value() > kSaveFormatRev) {
         report_version_error();
         return false;
     }
@@ -812,7 +824,7 @@ bool Runner::load_game(std::string_view path) {
             return false;
         }
         if (exists_res.value() != 0u) {
-            auto rm_res = read_room_data(r, program_.symbols);
+            auto rm_res = read_room_data(r, program_.symbols, game_.backgrounds, file_rev, game_.rooms[ridx].view_clear_screen);
             if (!rm_res) {
                 report_version_error();
                 return false;
@@ -886,6 +898,7 @@ bool Runner::load_game(std::string_view path) {
     bg_showcolor_ = active_rm.bg_showcolor;
     backgrounds_ = active_rm.backgrounds;
     view_enabled_ = active_rm.view_enabled;
+    view_clear_screen_ = active_rm.view_clear_screen;
     views_ = active_rm.views;
     tiles_ = std::move(active_rm.tiles);
 
@@ -924,6 +937,7 @@ bool Runner::load_game(std::string_view path) {
         st.background_showcolor = rm.bg_showcolor;
         st.backgrounds = rm.backgrounds;
         st.view_enabled = rm.view_enabled;
+        st.view_clear_screen = rm.view_clear_screen;
         st.views = rm.views;
         st.tiles = std::move(rm.tiles);
         st.instances.reserve(rm.active_instances.size() + rm.inactive_instances.size());
@@ -945,8 +959,6 @@ bool Runner::load_game(std::string_view path) {
     if (auto_draw_ && window_.is_open()) {
         render_current_frame();
         present_current_frame();
-    } else {
-        update_view_following();
     }
     return true;
 }

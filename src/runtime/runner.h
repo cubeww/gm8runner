@@ -411,7 +411,8 @@ public:
     void window_default();
     void draw_instance_default(const Instance& inst);
     void compute_canvas_viewport(i32& out_vx, i32& out_vy, i32& out_vw, i32& out_vh, i32& out_cw, i32& out_ch) const noexcept;
-    void update_mouse_room_coords();
+    [[nodiscard]] std::pair<i32, i32> view_mouse_position(std::optional<i32> view = std::nullopt) const;
+    void set_view_mouse_position(i32 x, i32 y, std::optional<i32> view = std::nullopt);
 
     // Public state fields accessed by built-in implementation units
     i32 current_room_ = -1;
@@ -423,9 +424,10 @@ public:
 
     u32 bg_color_ = 0xC0C0C0u;
     bool bg_showcolor_ = true;
-    std::array<ActiveBackground, 8> backgrounds_{};
+    std::array<RoomBackground, 8> backgrounds_{};
     std::array<ActiveView, 8> views_{};
     bool view_enabled_ = false;
+    bool view_clear_screen_ = true;
     i32 view_current_ = 0;
 
     f64 score_ = 0.0;
@@ -449,8 +451,6 @@ public:
     std::string error_last_;
     bool action_relative_ = false;
 
-    f64 mouse_x_ = 0.0;
-    f64 mouse_y_ = 0.0;
     f64 event_mouse_x_ = 0.0;
     f64 event_mouse_y_ = 0.0;
     i32 mouse_button_ = 0;
@@ -563,6 +563,10 @@ private:
     void update_window_caption();
     void room_canvas_size(i32& width, i32& height) const noexcept;
     void update_view_following();
+    // GM publishes these transforms at redraw, before the first view's Draw events.
+    std::array<ActiveView, 8> mouse_views_{};
+    struct MouseRegion { f64 x, y, xscale, yscale; };
+    [[nodiscard]] MouseRegion mouse_region() const;
     void step_triggers(i32 moment);
     void step_event(i32 moment);
     void step_timelines();

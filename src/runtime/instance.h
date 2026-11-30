@@ -101,23 +101,6 @@ struct ActiveTile {
     bool visible = true;
 };
 
-struct ActiveBackground {
-    bool visible = false;
-    bool foreground = false;
-    i32 index = -1;
-    f64 x = 0.0;
-    f64 y = 0.0;
-    bool htiled = true;
-    bool vtiled = true;
-    f64 xscale = 1.0;
-    f64 yscale = 1.0;
-    f64 hspeed = 0.0;
-    f64 vspeed = 0.0;
-    u32 blend = 0xFFFFFFu;
-    f64 alpha = 1.0;
-    bool stretch = false;
-};
-
 struct ActiveView {
     bool visible = false;
     f64 xview = 0.0;
@@ -139,9 +122,10 @@ struct ActiveView {
 struct SavedRoomState {
     std::vector<Instance> instances;
     std::vector<ActiveTile> tiles;
-    std::array<ActiveBackground, 8> backgrounds{};
+    std::array<RoomBackground, 8> backgrounds{};
     std::array<ActiveView, 8> views{};
     bool view_enabled = false;
+    bool view_clear_screen = true;
     u32 background_color = 0xC0C0C0u;
     bool background_showcolor = true;
     i32 width = 640;

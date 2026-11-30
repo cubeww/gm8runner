@@ -2297,25 +2297,37 @@ void Renderer::draw_background_stretched_ext(
 
 void Renderer::draw_background_tiled_ext(
     const GameData& game, i32 bg_id,
-    f32 x, f32 y, f32 xscale, f32 yscale, u32 color_bgr, f32 alpha,
+    f64 x, f64 y, f64 xscale, f64 yscale, u32 color_bgr, f32 alpha,
     f32 view_x, f32 view_y, f32 view_w, f32 view_h, bool htiled, bool vtiled) {
     if (bg_id < 0 || static_cast<usize>(bg_id) >= game.backgrounds.size()) return;
     const auto& bg = game.backgrounds[static_cast<usize>(bg_id)];
     if (!bg.exists || bg.width <= 0 || bg.height <= 0) return;
 
-    const f32 step_x = std::fabs(static_cast<f32>(bg.width) * xscale);
-    const f32 step_y = std::fabs(static_cast<f32>(bg.height) * yscale);
-    if (step_x < 1.0f || step_y < 1.0f) return;
+    // CBackground.DrawTiled rounds the origin and tile spacing, but draws at the requested scale.
+    const f64 step_x = delphi_round_f64(bg.width * xscale);
+    const f64 step_y = delphi_round_f64(bg.height * yscale);
+    if (step_x < 1.0 || step_y < 1.0) return;
 
-    const f32 x_begin = htiled ? (x - std::floor((x - view_x) / step_x) * step_x - step_x) : x;
-    const f32 x_end = htiled ? (view_x + view_w + step_x) : (x + 0.5f);
-    const f32 y_begin = vtiled ? (y - std::floor((y - view_y) / step_y) * step_y - step_y) : y;
-    const f32 y_end = vtiled ? (view_y + view_h + step_y) : (y + 0.5f);
-
-    for (f32 ty = y_begin; ty < y_end; ty += step_y) {
-        for (f32 tx = x_begin; tx < x_end; tx += step_x) {
-            draw_background_ext(game, bg_id, tx, ty, xscale, yscale, 0.0f, color_bgr, alpha);
+    auto first_origin = [](f64 position, f64 view_start, f64 spacing, bool tiled) {
+        const f64 pixel = delphi_round_f64(position);
+        if (!tiled) return pixel;
+        // GM starts at the tile covering room coordinate zero and only repeats forward.
+        const f64 phase = std::fmod(pixel, spacing);
+        const f64 origin = phase > 0.0 ? phase - spacing : phase;
+        const f64 skip = std::max(0.0, std::ceil((view_start - origin) / spacing) - 1.0);
+        return origin + skip * spacing;
+    };
+    const f64 x_begin = first_origin(x, view_x, step_x, htiled);
+    const f64 y_begin = first_origin(y, view_y, step_y, vtiled);
+    const f64 x_end = static_cast<f64>(view_x) + view_w;
+    const f64 y_end = static_cast<f64>(view_y) + view_h;
+    for (f64 ty = y_begin; ty < y_end; ty += step_y) {
+        for (f64 tx = x_begin; tx < x_end; tx += step_x) {
+            draw_background_ext(game, bg_id, static_cast<f32>(tx), static_cast<f32>(ty),
+                                static_cast<f32>(xscale), static_cast<f32>(yscale), 0.0f, color_bgr, alpha);
+            if (!htiled) break;
         }
+        if (!vtiled) break;
     }
 }
 

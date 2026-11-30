@@ -1044,14 +1044,16 @@ void Runner::register_builtins_gameplay() {
         auto& b = bgs[static_cast<usize>(bidx)];
         b.visible = arg_bool(a, 2);
         b.foreground = arg_bool(a, 3);
-        b.background_index = arg_i32(a, 4, -1);
-        b.x = arg_i32(a, 5);
-        b.y = arg_i32(a, 6);
+        b.index = arg_i32(a, 4, -1);
+        b.x = arg_real(a, 5);
+        b.y = arg_real(a, 6);
         b.htiled = arg_bool(a, 7);
         b.vtiled = arg_bool(a, 8);
-        b.hspeed = arg_i32(a, 9);
-        b.vspeed = arg_i32(a, 10);
-        b.stretch = arg_bool(a, 11);
+        b.hspeed = arg_real(a, 9);
+        b.vspeed = arg_real(a, 10);
+        b.xscale = 1.0;
+        b.yscale = 1.0;
+        b.alpha = arg_real(a, 11, 1.0);
         return RValue(0.0);
     });
     register_builtin("room_set_view", [](Runner& r, i32, i32, std::span<const RValue> a) {
@@ -1229,7 +1231,6 @@ void Runner::register_builtins_gameplay() {
     });
     register_builtin("io_handle", [](Runner& r, i32, i32, std::span<const RValue>) {
         (void)r.window().poll_events();
-        r.update_mouse_room_coords();
         return RValue(0.0);
     });
     register_builtin("keyboard_wait", [](Runner& r, i32, i32, std::span<const RValue>) -> Result<RValue> {

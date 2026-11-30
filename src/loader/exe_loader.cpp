@@ -1074,7 +1074,7 @@ Result<ObjectData> parse_object_entry(BinaryReader& r, i32) {
     return obj;
 }
 
-Result<RoomData> parse_room_entry(BinaryReader& r, i32) {
+Result<RoomData> parse_room_entry(BinaryReader& r, const std::vector<BackgroundData>& backgrounds) {
     RoomData rm{};
     auto exists = r.read_bool32();
     if (!exists) return exists.error();
@@ -1126,9 +1126,17 @@ Result<RoomData> parse_room_entry(BinaryReader& r, i32) {
         if (!vis || !fg || !idx || !bx || !by || !ht || !vt || !hs || !vs || !st) {
             return Error{"room background read error"};
         }
-        rm.backgrounds.push_back(RoomBackground{
-            vis.value(), fg.value(), idx.value(), bx.value(), by.value(),
-            ht.value(), vt.value(), hs.value(), vs.value(), st.value()});
+        auto& bg = rm.backgrounds.emplace_back();
+        bg.visible = vis.value();
+        bg.foreground = fg.value();
+        bg.index = idx.value();
+        bg.x = bx.value();
+        bg.y = by.value();
+        bg.htiled = ht.value();
+        bg.vtiled = vt.value();
+        bg.hspeed = hs.value();
+        bg.vspeed = vs.value();
+        if (st.value()) bg.stretch_to_room(rm.width, rm.height, backgrounds);
     }
 
     // Views
@@ -1644,7 +1652,8 @@ Result<GameData> ExeLoader::load_from_bytes(std::vector<u8> exe_bytes, const Loa
     if (auto e = parse_asset_block(r, "Fonts", game.fonts, parse_font_entry); !e) return e.error();
     if (auto e = parse_asset_block(r, "Timelines", game.timelines, parse_timeline_entry); !e) return e.error();
     if (auto e = parse_asset_block(r, "Objects", game.objects, parse_object_entry); !e) return e.error();
-    if (auto e = parse_asset_block(r, "Rooms", game.rooms, parse_room_entry); !e) return e.error();
+    auto parse_room = [&](BinaryReader& entry, i32) { return parse_room_entry(entry, game.backgrounds); };
+    if (auto e = parse_asset_block(r, "Rooms", game.rooms, parse_room); !e) return e.error();
 
     auto max_id = r.read_i32();
     auto max_tile_id = r.read_i32();

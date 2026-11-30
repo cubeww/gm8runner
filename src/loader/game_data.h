@@ -305,14 +305,25 @@ struct ObjectData {
 struct RoomBackground {
     bool visible = false;
     bool foreground = false;
-    i32 background_index = -1;
-    i32 x = 0;
-    i32 y = 0;
+    i32 index = -1;
+    f64 x = 0.0;
+    f64 y = 0.0;
     bool htiled = true;
     bool vtiled = true;
-    i32 hspeed = 0;
-    i32 vspeed = 0;
-    bool stretch = false;
+    f64 hspeed = 0.0;
+    f64 vspeed = 0.0;
+    f64 xscale = 1.0;
+    f64 yscale = 1.0;
+    u32 blend = 0xFFFFFFu;
+    f64 alpha = 1.0;
+
+    void stretch_to_room(i32 width, i32 height, const std::vector<BackgroundData>& backgrounds) noexcept {
+        if (index < 0 || static_cast<usize>(index) >= backgrounds.size()) return;
+        const auto& bg = backgrounds[static_cast<usize>(index)];
+        if (!bg.exists) return;
+        if (bg.width > 0) xscale = static_cast<f64>(width) / bg.width;
+        if (bg.height > 0) yscale = static_cast<f64>(height) / bg.height;
+    }
 };
 
 struct RoomView {
